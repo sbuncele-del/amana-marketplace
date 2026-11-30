@@ -144,6 +144,21 @@ export const getDemandOpening=unstable_cache(async()=>{
  return {...report,entries,qualifiedCount:entries.length,requestedCount:54,products:entries.map(p=>checked.get(p.slug)!)};
 },['za-demand-opening-v1'],{revalidate:300});
 
+// Reuse recently checked stock when the homepage demand list is short.
+export const getHomepageStockFallback=unstable_cache(async()=>{
+ const snapshot=await getCatalogueSnapshotCached();
+ const candidates=snapshot.filter(p=>p.images.length&&p.price>0&&!p.priceOnRequest);
+ const products:CatalogueProduct[]=[];
+ for(let offset=0;offset<Math.min(48,candidates.length)&&products.length<12;offset+=12){
+  const batch=await Promise.all(candidates.slice(offset,offset+12).map(async product=>{
+   try{return await refreshCatalogueProduct(product,false,true,2500);}
+   catch{return null;}
+  }));
+  products.push(...batch.filter((p):p is CatalogueProduct=>Boolean(p?.supplierAvailable&&p.price>0&&!p.priceOnRequest)));
+ }
+ return products;
+},['za-homepage-stock-fallback-v1'],{revalidate:300});
+
 // Normal browsing validates only the visible page instead of refreshing every department.
 export async function getCataloguePage(search='',category='',page=1,limit=25,market?:string,sort='featured') {
  if(market ? market!=='ZA' : !(await catalogueMarket()))return {products:[],total:0,page,totalPages:0,hasNextPage:false};

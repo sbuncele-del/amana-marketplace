@@ -9,7 +9,7 @@ import { getHomepageMerchandising } from "@/lib/homepage-merchandising-store";
 import { ShoppingMissions } from "@/components/shop/shopping-missions";
 import { liveCms } from "@/lib/cms/store";
 import { themes, type StoreConfig } from "@/lib/cms/domain";
-import { getCatalogueSnapshot, getCatalogueProduct, getDemandOpening } from "@/lib/catalogue";
+import { getCatalogueSnapshot, getCatalogueProduct, getDemandOpening, getHomepageStockFallback } from "@/lib/catalogue";
 import { CatalogueCard } from "@/components/shop/catalogue-card";
 
 const collectionSpecs = [
@@ -76,7 +76,10 @@ async function LoadedStorefront({ config }: { config?: StoreConfig }) {
   ];
   const merchandising=await getHomepageMerchandising();
   const opening=await getDemandOpening();
-  const validated=new Map(opening.products.map(product=>[product.slug,product]));
+  const rankedHandles=merchandising?.products.map(p=>p.slug)||[];
+  const fallback=opening.products.length<6?await getHomepageStockFallback():[];
+  const validated=new Map([...fallback,...opening.products].map(product=>[product.slug,product]));
+  const demandHandles=[...rankedHandles,...opening.products.map(p=>p.slug),...fallback.map(p=>p.slug)];
   const orderedSpecs=[...collectionSpecs].sort((a,b)=>{
     const order=merchandising?.departmentOrder||[];
     const rank=(slug:string)=>{const i=order.indexOf(slug);return i<0?order.length:i;};
@@ -87,13 +90,13 @@ async function LoadedStorefront({ config }: { config?: StoreConfig }) {
     return {key:collection.slug,handles:[...pool.filter(p=>collection.match.test(p.name)),...pool.filter(p=>!collection.match.test(p.name))].map(p=>p.slug)};
   });
   const rows=await selectHomepageRows([
-    {key:'demand',handles:merchandising?.products.map(p=>p.slug)||[],limit:54},
+    {key:'demand',handles:demandHandles,limit:Math.max(6,rankedHandles.length,opening.products.length)},
     {key:'featured',handles:store.featuredSlugs},
     {key:'value',handles:[...valueHandles,...valuePool.map(p=>p.slug)],maxPrice:300},
     ...collectionPlans,
   ],(slug,timeout)=>validated.has(slug)?Promise.resolve(validated.get(slug)!):getCatalogueProduct(slug,false,false,'ZA',timeout));
   const demandProducts=rows.demand,featuredProducts=rows.featured,valueProducts=rows.value;
-  const activeMerchandising=demandProducts.length?merchandising:null;
+  const activeMerchandising=demandProducts.length?(merchandising||{headline:'Good finds for right now',description:'Useful picks for your everyday.'}):null;
   const collections=orderedSpecs.map(collection=>({...collection,products:rows[collection.slug]}));
   const theme = themes[store.theme];
   return <StorefrontLayout store={store} theme={theme} slideshow={<ShoppingSlideshow slides={store.slides}/>} missions={<ShoppingMissions slugs={store.missionSlugs}/>} more={<MoreDepartments/>} activeMerchandising={activeMerchandising} demandProducts={demandProducts} valueProducts={valueProducts} featuredProducts={featuredProducts} collections={collections} renderProduct={product=><CatalogueCard product={product}/>}/>;
