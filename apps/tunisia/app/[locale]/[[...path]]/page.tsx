@@ -1,3 +1,4 @@
+import {readHomepagePicks,saveHomepagePicks} from '../../../../../packages/storefront/homepage-picks';
 import {tunisiaPriority} from '@/lib/demand-priority';
 import {applyPriority} from '../../../../../src/lib/marketing/demand-priority.mjs';
 import {mobileCataloguePage} from '@/lib/mobile-catalogue-page';
@@ -12,7 +13,7 @@ import {recommend} from '@/lib/recommendations';
 import {CATEGORY_PAGE_SIZE,categoryGroups,departmentCounts,isDepartment,publishedCategories} from '@/lib/category-pages';
 import {storefrontDepartments} from '../../../../../packages/storefront/departments';
 import {SHOP_PAGE_SIZE,browseGroups,parseShopParams,primaryDepartment} from '@/lib/catalogue-browse';
-import {homeGroups} from '@/lib/home-selection';
+import {homeGroups,openingProducts} from '@/lib/home-selection';
 import {storefrontTranslator} from '@/lib/storefront-locale';
 import type {Metadata} from 'next';
 const origin='https://plentovo.com/tunisia';
@@ -64,7 +65,14 @@ export default async function Page({params,searchParams}:{params:Promise<{locale
   scope=products.filter(p=>keep.has(p.groupId||p.id));
   category={slug,page,pages,total:all.length,ids:slice.map(g=>g.id),links};
  }
- const prioritySlugs=(route===''&&!query||route==='shop'&&(!one('sort')||one('sort')==='featured'))?(await tunisiaPriority(groupProducts(products))).entries.map(p=>p.slug):[];
+ let prioritySlugs=(route===''&&!query||route==='shop'&&(!one('sort')||one('sort')==='featured'))?(await tunisiaPriority(groupProducts(products))).entries.map(p=>p.slug):[];
+ if(route===''&&!query){
+  const previous=await readHomepagePicks('TN');
+  const hasFreshPicks=prioritySlugs.length>0;
+  const picks=openingProducts(groupProducts(products),[...prioritySlugs,...previous]);
+  prioritySlugs=picks.map(p=>p.slug);
+  if(hasFreshPicks||!previous.length)await saveHomepagePicks('TN',prioritySlugs,previous);
+ }
  // The shop sends one filtered page of 25 products (the browser used to filter all ~6,000 itself); the home page sends only the ~40 it displays.
  let shop;
  if(route==='shop'||(query&&!selected&&!category)){

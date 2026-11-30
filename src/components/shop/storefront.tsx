@@ -1,8 +1,10 @@
+import {homepageDemandLimit} from '../../../packages/storefront/config';
+import {readHomepagePicks,saveHomepagePicks} from '../../../packages/storefront/homepage-picks';
 import {MobileShoppingHome} from './mobile-shopping-home';
 import {selectHomepageRows} from '@/lib/homepage-selection';
 import {Suspense} from 'react';
 import {defaultStore} from '@/lib/cms/defaults';
-import {StorefrontLayout} from "../../../packages/storefront/home";
+import {HomepageDemand,StorefrontLayout} from "../../../packages/storefront/home";
 import { MoreDepartments } from "@/components/shop/more-departments";
 import { ShoppingSlideshow } from "@/components/shop/shopping-slideshow";
 import { getHomepageMerchandising } from "@/lib/homepage-merchandising-store";
@@ -76,10 +78,11 @@ async function LoadedStorefront({ config }: { config?: StoreConfig }) {
   ];
   const merchandising=await getHomepageMerchandising();
   const opening=await getDemandOpening();
-  const rankedHandles=merchandising?.products.map(p=>p.slug)||[];
-  const fallback=opening.products.length<6?await getHomepageStockFallback():[];
+  const previous=await readHomepagePicks('ZA');
+  const rankedHandles=opening.products.map(product=>product.slug);
+  const fallback=rankedHandles.length<homepageDemandLimit?await getHomepageStockFallback():[];
   const validated=new Map([...fallback,...opening.products].map(product=>[product.slug,product]));
-  const demandHandles=[...rankedHandles,...opening.products.map(p=>p.slug),...fallback.map(p=>p.slug)];
+  const demandHandles=[...rankedHandles,...previous,...(merchandising?.products.map(p=>p.slug)||[]),...fallback.map(p=>p.slug)];
   const orderedSpecs=[...collectionSpecs].sort((a,b)=>{
     const order=merchandising?.departmentOrder||[];
     const rank=(slug:string)=>{const i=order.indexOf(slug);return i<0?order.length:i;};
@@ -90,16 +93,17 @@ async function LoadedStorefront({ config }: { config?: StoreConfig }) {
     return {key:collection.slug,handles:[...pool.filter(p=>collection.match.test(p.name)),...pool.filter(p=>!collection.match.test(p.name))].map(p=>p.slug)};
   });
   const rows=await selectHomepageRows([
-    {key:'demand',handles:demandHandles,limit:Math.max(6,rankedHandles.length,opening.products.length)},
+    {key:'demand',handles:demandHandles,limit:homepageDemandLimit},
     {key:'featured',handles:store.featuredSlugs},
     {key:'value',handles:[...valueHandles,...valuePool.map(p=>p.slug)],maxPrice:300},
     ...collectionPlans,
   ],(slug,timeout)=>validated.has(slug)?Promise.resolve(validated.get(slug)!):getCatalogueProduct(slug,false,false,'ZA',timeout));
   const demandProducts=rows.demand,featuredProducts=rows.featured,valueProducts=rows.value;
+  if(rankedHandles.length||!previous.length)await saveHomepagePicks('ZA',demandProducts.map(p=>p.slug),previous);
   const activeMerchandising=demandProducts.length?(merchandising||{headline:'Good finds for right now',description:'Useful picks for your everyday.'}):null;
   const collections=orderedSpecs.map(collection=>({...collection,products:rows[collection.slug]}));
   const theme = themes[store.theme];
-  return <StorefrontLayout store={store} theme={theme} slideshow={<ShoppingSlideshow slides={store.slides}/>} missions={<ShoppingMissions slugs={store.missionSlugs}/>} more={<MoreDepartments/>} activeMerchandising={activeMerchandising} demandProducts={demandProducts} valueProducts={valueProducts} featuredProducts={featuredProducts} collections={collections} renderProduct={product=><CatalogueCard product={product}/>}/>;
+  return <><MobileShoppingHome featured={activeMerchandising&&<HomepageDemand products={demandProducts} copy={activeMerchandising} renderProduct={product=><CatalogueCard product={product}/>}/>}/><div className="desktop-storefront"><StorefrontLayout store={store} theme={theme} slideshow={<ShoppingSlideshow slides={store.slides}/>} missions={<ShoppingMissions slugs={store.missionSlugs}/>} more={<MoreDepartments/>} activeMerchandising={activeMerchandising} demandProducts={demandProducts} valueProducts={valueProducts} featuredProducts={featuredProducts} collections={collections} renderProduct={product=><CatalogueCard product={product}/>}/></div></>;
 }
 
 // Send the approved shopping structure immediately, even on a cold supplier/database read.
@@ -107,5 +111,5 @@ async function LoadedStorefront({ config }: { config?: StoreConfig }) {
 export default function Storefront({config}:{config?:StoreConfig}){
  const store=config||defaultStore;
  const shell=<StorefrontLayout store={store} theme={themes[store.theme]} slideshow={<ShoppingSlideshow slides={store.slides}/>} missions={<ShoppingMissions slugs={store.missionSlugs}/>} more={<MoreDepartments/>} activeMerchandising={null} demandProducts={[]} valueProducts={[]} featuredProducts={[]} collections={[]} renderProduct={product=><CatalogueCard product={product}/>}/>;
- return <><MobileShoppingHome/><div className="desktop-storefront"><Suspense fallback={shell}><LoadedStorefront config={config}/></Suspense></div></>;
+ return <Suspense fallback={<><MobileShoppingHome/><div className="desktop-storefront">{shell}</div></>}><LoadedStorefront config={config}/></Suspense>;
 }

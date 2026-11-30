@@ -1,3 +1,4 @@
+import {homepageDemandLimit} from '../../../packages/storefront/config';
 import {productRows,matchesCategory} from './storefront-copy';
 import type {ProductGroup} from './product-groups';
 export function openingProducts(groups:ProductGroup[],prioritySlugs:string[]){
@@ -9,7 +10,7 @@ export function openingProducts(groups:ProductGroup[],prioritySlugs:string[]){
  });
  const localPicks=productRows.map(row=>available.filter(g=>matchesCategory(g,row.key)).slice(0,6));
  const fallback=Array.from({length:6},(_,index)=>localPicks.flatMap(row=>row.slice(index,index+1))).flat();
- return [...new Set([...ranked,...fallback,...available])].slice(0,Math.max(ranked.length,6));
+ return [...new Set([...ranked,...fallback,...available])].slice(0,homepageDemandLimit);
 }
 
 export function homeGroups(groups:ProductGroup[],prioritySlugs:string[]=[]):ProductGroup[]{

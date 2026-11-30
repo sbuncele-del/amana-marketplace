@@ -9,6 +9,21 @@ export type DiscoveryGroup = Omit<(typeof discoveryGroups)[number], 'items'> & {
 export const defaultBudgets = [150,300,500].map((amount,i)=>({amount,label:`R${amount}`,href:`/browse?maxPrice=${amount}`,text:['Little additions to your everyday.','Useful essentials. Fresh possibilities.','More room for something you love.'][i]}));
 export const defaultHelp = [{title:'Delivery, clearly explained',text:'See delivery rates, timelines and collection details.',href:'/shipping-faq'},{title:'Your place, remembered',text:'Sign in to save and manage your delivery addresses.',href:'/account'},{title:'A little help, when you need it',text:'Talk to us about a product, delivery or return.',href:'/contact'}];
 export const identity = (s:string)=>s;
+export function HomepageDemand<P extends DisplayProduct>({products,copy,renderProduct}:{
+  products:P[];copy:{headline:string;description:string};renderProduct:(product:P)=>ReactNode;
+}) {
+  if (!products.length) return null;
+  return <section aria-label={copy.headline} className="mx-auto max-w-[1800px] px-4 pt-7">
+    <h2 className="text-2xl font-bold">{copy.headline}</h2>
+    <p className="mb-5 mt-2 text-sm text-gray-600">{copy.description}</p>
+    <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      {products.map((product,index)=><div key={product.slug} className={
+        index<2 ? 'col-span-2 min-w-0 [&>*]:h-full' : 'min-w-0 [&>*]:h-full'
+      }>{renderProduct(product)}</div>)}
+    </div>
+  </section>;
+}
+
 export function StorefrontLayout<P extends DisplayProduct>({store,theme,slideshow,missions,more,discovery=discoveryGroups,activeMerchandising,demandProducts,valueProducts,featuredProducts,collections,renderProduct,t=identity,valueTitle='Good finds under R300',valueHref='/browse?maxPrice=300&available=true',budgets=defaultBudgets,help=defaultHelp,title='Plentovo — Good things. Plenty of choice.'}:{
 store:{sectionOrder:string[];hiddenSections:string[];featuredTitle:string};theme:{background:string;accent:string};slideshow:ReactNode;missions:ReactNode;more:ReactNode;discovery?:DiscoveryGroup[];activeMerchandising?:{headline:string;description:string}|null;demandProducts:P[];valueProducts:P[];featuredProducts:P[];collections:{slug:string;title:string;text:string;href?:string;products:P[]}[];renderProduct:(product:P)=>ReactNode;t?:(s:string)=>string;valueTitle?:string;valueHref?:string;budgets?:typeof defaultBudgets;help?:typeof defaultHelp;title?:string;
 }) {
@@ -19,20 +34,7 @@ store:{sectionOrder:string[];hiddenSections:string[];featuredTitle:string};theme
   </div>;
 
   const sections: Record<string, ReactNode> = {
-    demand: activeMerchandising && demandProducts.length > 0 && (
-      <section
-        aria-labelledby="demand-title"
-        className="mx-auto max-w-[1800px] px-4 pt-7"
-      >
-        <h2 id="demand-title" className="text-2xl font-bold">
-          {activeMerchandising.headline}
-        </h2>
-        <p className="mb-5 mt-2 text-sm text-gray-600">
-          {activeMerchandising.description}
-        </p>
-        {productGrid(demandProducts)}
-      </section>
-    ),
+    demand: activeMerchandising && <HomepageDemand products={demandProducts} copy={activeMerchandising} renderProduct={renderProduct}/>,
     discovery: (
       <section
         aria-label={t("Discover your everyday")}
