@@ -32,8 +32,16 @@ const baseCatalogue=JSON.parse(gunzipSync(Buffer.from([packed0,packed1,packed2,p
 const kids=JSON.parse(gunzipSync(Buffer.from([kidsPacked0,kidsPacked1,kidsPacked2,kidsPacked3].join(''),'base64')).toString('utf8')) as typeof snapshot;
 const catalogue=[...new Map([...baseCatalogue,...safety,...kids,...additional,...gadgetgyz,...supplierRefresh].filter(p=>isRetailProduct(p.name)).map(p=>[p.slug,p])).values()] as typeof snapshot;
 export function getSupplierSnapshot(){return catalogue;}
+// Merging and cleaning the whole catalogue costs real CPU, so the result is reused until the published CMS products change.
+let lastSnapshot:{key:string;products:CatalogueProduct[]}|undefined;
 const buildSnapshot=async(cms:typeof liveCms):Promise<CatalogueProduct[]>=>{
  const {products}=await cms();
+ const key=JSON.stringify(products);
+ if(lastSnapshot?.key!==key)lastSnapshot={key,products:mergeSnapshot(products)};
+ // Callers get their own array, so sorting or filtering in place cannot disturb the shared copy.
+ return lastSnapshot.products.slice();
+};
+const mergeSnapshot=(products:Awaited<ReturnType<typeof liveCms>>['products']):CatalogueProduct[]=>{
  return applyEditorial<CatalogueProduct>(catalogue,products,p=>({
   id:p.slug,slug:p.slug,name:p.name,description:p.description,details:p.details,images:p.images,
   category:{slug:p.category,name:departments.find(d=>d.slug===p.category)?.name||p.category},collections:p.collections,
@@ -71,19 +79,21 @@ function update(product:CatalogueProduct,supplier?:SupplierProduct):CataloguePro
  });
  return {...product,variants,price:Math.min(...variants.map(v=>v.price)),supplierAvailable:variants.some(v=>v.supplierAvailable)};
 }
+const listedHandles=new Set<string>(catalogue.map(p=>p.slug));
 async function collectionSourceRaw(collection:string) {
  const result:SupplierProduct[]=[];
  for(let first=1;first<=97;first+=4) {
   const pages=await Promise.all(Array.from({length:4},(_,i)=>readSource(`/collections/${collection}/products.json?limit=250&page=${first+i}`,true)));
   for(const data of pages) {
    if(!Array.isArray(data.products))throw new Error('Invalid catalogue source');
-   result.push(...data.products.map((p:SupplierProduct)=>({handle:p.handle,variants:p.variants.map(v=>({id:v.id,title:v.title,price:v.price,available:v.available}))})));
+   // Keep only products Plentovo lists: a smaller result stays within the data cache's size limit.
+   result.push(...data.products.filter((p:SupplierProduct)=>listedHandles.has(p.handle)).map((p:SupplierProduct)=>({handle:p.handle,variants:p.variants.map(v=>({id:v.id,title:v.title,price:v.price,available:v.available}))})));
    if(data.products.length<250)return result;
   }
  }
  throw new Error('Catalogue pagination limit exceeded');
 }
-const collectionSource=unstable_cache(collectionSourceRaw,['perfect-dealz-live-v1'],{revalidate:300});
+const collectionSource=unstable_cache(collectionSourceRaw,['perfect-dealz-live-v2'],{revalidate:300});
 export async function getCatalogueProduct(slug:string,fresh=false,strictRefresh=false,market?:string,timeoutMs=(fresh||strictRefresh?15000:5000),cacheable=false) {
  if(market ? market!=='ZA' : !(await catalogueMarket()))return null;
  const product=(await (cacheable?getCatalogueSnapshotCached:getCatalogueSnapshot)()).find(p=>p.slug===slug);if(!product)return null;
