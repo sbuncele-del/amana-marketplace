@@ -7,6 +7,7 @@ import {applyEditorial} from '@/lib/cms/editorial';
 import departments from '@/data/departments.json';
 import {liveCms,liveCmsCached} from '@/lib/cms/store';
 import {catalogueSearch} from './catalogue-search';
+import {retryWhenBusy} from './supplier-retry';
 import {catalogueMarket} from './commerce/selection';
 import {unstable_cache} from 'next/cache';
 import {isRetailProduct} from './catalogue-eligibility';
@@ -32,8 +33,16 @@ const baseCatalogue=JSON.parse(gunzipSync(Buffer.from([packed0,packed1,packed2,p
 const kids=JSON.parse(gunzipSync(Buffer.from([kidsPacked0,kidsPacked1,kidsPacked2,kidsPacked3].join(''),'base64')).toString('utf8')) as typeof snapshot;
 const catalogue=[...new Map([...baseCatalogue,...safety,...kids,...additional,...gadgetgyz,...supplierRefresh].filter(p=>isRetailProduct(p.name)).map(p=>[p.slug,p])).values()] as typeof snapshot;
 export function getSupplierSnapshot(){return catalogue;}
+// Merging and cleaning the whole catalogue costs real CPU, so the result is reused until the published CMS products change.
+let lastSnapshot:{key:string;products:CatalogueProduct[]}|undefined;
 const buildSnapshot=async(cms:typeof liveCms):Promise<CatalogueProduct[]>=>{
  const {products}=await cms();
+ const key=JSON.stringify(products);
+ if(lastSnapshot?.key!==key)lastSnapshot={key,products:mergeSnapshot(products)};
+ // Callers get their own array, so sorting or filtering in place cannot disturb the shared copy.
+ return lastSnapshot.products.slice();
+};
+const mergeSnapshot=(products:Awaited<ReturnType<typeof liveCms>>['products']):CatalogueProduct[]=>{
  return applyEditorial<CatalogueProduct>(catalogue,products,p=>({
   id:p.slug,slug:p.slug,name:p.name,description:p.description,details:p.details,images:p.images,
   category:{slug:p.category,name:departments.find(d=>d.slug===p.category)?.name||p.category},collections:p.collections,
@@ -53,9 +62,9 @@ function retail(cost:number,slug:string) {
  const target=slug==='8l-air-fryer-with-digital-led-display'?cost+380:slug==='8l-digital-touch-panel-air-fryer'?cost+400:Math.max(cost*1.35,cost+50);
  return Math.ceil((target-9)/10)*10+9;
 }
-async function readSource(path:string,fresh=false,timeoutMs=15000) {
+async function readSource(path:string,fresh=false,timeoutMs=15000,attempts=1) {
  // A cached fetch must not carry an AbortSignal (Next skips the data cache and renders the page dynamically), so the timeout is a race.
- const request=fresh?fetch(source+path,{cache:'no-store',signal:AbortSignal.timeout(timeoutMs)}):Promise.race([fetch(source+path,{next:{revalidate:300}}),new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error('Catalogue source timed out')),timeoutMs).unref?.())]);
+ const request=fresh?retryWhenBusy(()=>fetch(source+path,{cache:'no-store',signal:AbortSignal.timeout(timeoutMs)}),attempts):Promise.race([fetch(source+path,{next:{revalidate:300}}),new Promise<never>((_,reject)=>setTimeout(()=>reject(new Error('Catalogue source timed out')),timeoutMs).unref?.())]);
  const response=await request;
  if(!response.ok)throw new Error(`Catalogue source unavailable (${response.status})`);
  return response.json();
@@ -71,15 +80,16 @@ function update(product:CatalogueProduct,supplier?:SupplierProduct):CataloguePro
  });
  return {...product,variants,price:Math.min(...variants.map(v=>v.price)),supplierAvailable:variants.some(v=>v.supplierAvailable)};
 }
+const listedHandles=new Set<string>(catalogue.map(p=>p.slug));
 async function collectionSourceRaw(collection:string) {
  const result:SupplierProduct[]=[];
- for(let first=1;first<=97;first+=4) {
-  const pages=await Promise.all(Array.from({length:4},(_,i)=>readSource(`/collections/${collection}/products.json?limit=250&page=${first+i}`,true)));
-  for(const data of pages) {
+ // One page at a time: parallel bursts are what the supplier refuses.
+ for(let page=1;page<=100;page++) {
+   const data=await readSource(`/collections/${collection}/products.json?limit=250&page=${page}`,true,15000,5);
    if(!Array.isArray(data.products))throw new Error('Invalid catalogue source');
-   result.push(...data.products.map((p:SupplierProduct)=>({handle:p.handle,variants:p.variants.map(v=>({id:v.id,title:v.title,price:v.price,available:v.available}))})));
+   // Keep only products Plentovo lists: a smaller result stays within the data cache's size limit.
+   result.push(...data.products.filter((p:SupplierProduct)=>listedHandles.has(p.handle)).map((p:SupplierProduct)=>({handle:p.handle,variants:p.variants.map(v=>({id:v.id,title:v.title,price:v.price,available:v.available}))})));
    if(data.products.length<250)return result;
-  }
  }
  throw new Error('Catalogue pagination limit exceeded');
 }
@@ -118,13 +128,13 @@ export async function getVerifiedFeedProducts(){
  const snapshot=await getCatalogueSnapshot();
  const collections=[...new Set(snapshot.map(p=>p.category.slug))];
  const live=new Map<string,SupplierProduct>();const failed=new Set<string>();
- for(let first=0;first<collections.length;first+=3){
-  await Promise.all(collections.slice(first,first+3).map(async c=>{
-   try{for(const p of await collectionSource(c))live.set(p.handle,p);}
-   catch(error){failed.add(c);console.error('Feed collection check failed',c,error instanceof Error?error.message:'Unknown error');}
-  }));
+ for(const c of collections){
+  try{for(const p of await collectionSource(c))live.set(p.handle,p);}
+  catch(error){failed.add(c);console.error('Feed collection check failed',c,error instanceof Error?error.message:'Unknown error');}
  }
  const verified=snapshot.filter(p=>!failed.has(p.category.slug));
+ // A badly short feed would make ad platforms drop listings. Fail instead, so they keep their last copy and retry.
+ if(snapshot.length-verified.length>snapshot.length*0.05)throw new Error(`Too many products unverified (${snapshot.length-verified.length} of ${snapshot.length})`);
  return {products:verified.map(p=>update(p,live.get(p.slug))),skipped:snapshot.length-verified.length};
 }
 
