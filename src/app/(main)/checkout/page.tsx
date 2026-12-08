@@ -59,7 +59,7 @@ export default function CheckoutPage(){const {data:session,status}=useSession();
   {ozow&&<div className="border-t border-gray-100 bg-gray-50 px-3 py-3">
    {/* Official Ozow payment artwork. */}
    {/* eslint-disable-next-line @next/next/no-img-element */}
-   <img src="https://eu-images.contentstack.com/v3/assets/blt7dacf616844cf077/bltee045a1fbc3608c4/67996de9f9a080222f9e5fd8/Ozow-Logo.jpg?width=240" alt="Ozow" className="h-8 w-auto rounded bg-white"/>
+   <img src="https://eu-images.contentstack.com/v3/assets/blt7dacf616844cf077/bltee045a1fbc3608c4/67996de9f9a080222f9e5fd8/Ozow-Logo.jpg?width=240" alt="Ozow" className="h-12 w-32 rounded bg-white object-cover"/>
    <p className="mt-2 text-xs leading-5 text-gray-600">You’ll continue to Ozow to choose your bank and authorise payment.</p>
   </div>}
  </div>}
