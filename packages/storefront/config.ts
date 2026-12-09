@@ -1,3 +1,5 @@
+export const homepageDemandLimit = 18;
+
 // Approved cross-shop structure; market data and mobile personalisation stay local.
 export const storefrontSectionOrder = ['missions','demand','featured','discovery','value','departments','more','budgets','help'] as const;
 export const storefrontFeaturedTitle = 'Chosen for your everyday';
