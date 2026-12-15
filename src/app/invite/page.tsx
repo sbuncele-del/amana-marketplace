@@ -37,7 +37,7 @@ const firstName = (raw?: string | string[]) => {
 
 export default async function InvitePage({searchParams}: {searchParams: Promise<{name?: string | string[]}>}) {
   const name = firstName((await searchParams).name);
-  const j = {textAlign: 'justify', hyphens: 'auto'} as const;
+  const j = {textAlign: 'justify'} as const;
   return (
     <main className="min-h-screen bg-white text-[#171B20]">
       <section className="relative overflow-hidden bg-[#171B20] px-6 pb-16 pt-12 text-white">
@@ -102,8 +102,12 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
             <div key={a} className={`flex justify-between gap-4 px-4 py-3 ${i === all.length - 1 ? 'bg-[#FFF5F5] font-bold' : i % 2 ? 'bg-[#FAFAFA]' : ''}`}><span>{a}</span><span className="text-right">{b}</span></div>
           ))}
         </div>
-        <p className="mt-3 text-sm leading-6 text-[#555]" style={j}>
-          Why it pays more: a bank deposit is held by a regulated bank, while this is a private loan to a company. It is not a bank deposit and it is not insured, so your money carries more risk than a savings account. Bank rates are typical published rates for {BANK_RATES.asOf} and change often; check your bank for today&rsquo;s rate.
+        <h3 className="mt-6 text-lg font-extrabold">Why it pays more than a bank</h3>
+        <p className="mt-2 leading-7 text-[#444]" style={j}>
+          A bank pays its savers from the interest it earns on its loans. Plentovo repays you from its daily operations. Every day, customers order and pay on Takealot, we source those products, and Takealot pays us every Thursday. Those weekly payments are what repay your loan, with the interest we have agreed.
+        </p>
+        <p className="mt-3 text-sm leading-6 text-[#666]" style={j}>
+          This is a loan to Plentovo, not a bank deposit. The bank rates shown are typical published rates for {BANK_RATES.asOf}. Rates change often, so please check with your bank for today&rsquo;s rate.
         </p>
 
         <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">How we work</h2>
