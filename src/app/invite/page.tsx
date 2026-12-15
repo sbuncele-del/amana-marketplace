@@ -1,5 +1,6 @@
 import type {Metadata} from 'next';
 import Image from 'next/image';
+import {Banknote, ChevronRight, Package, ShoppingCart, Truck} from 'lucide-react';
 import {InviteForm} from './invite-form';
 import {business} from '@/lib/business';
 
@@ -37,7 +38,7 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
   const name = firstName((await searchParams).name);
   const j = {textAlign: 'justify', hyphens: 'auto'} as const;
   return (
-    <main className="min-h-screen bg-[#F6F3EE] text-[#171B20]">
+    <main className="min-h-screen bg-white text-[#171B20]">
       <section className="relative overflow-hidden bg-[#171B20] px-6 pb-16 pt-12 text-white">
         <Image src="/brand/plentovo-hero-v2.webp" alt="" fill priority sizes="100vw" className="object-cover object-right opacity-40" />
         <div className="absolute inset-0 bg-gradient-to-r from-[#171B20] via-[#171B20]/85 to-transparent" />
@@ -62,12 +63,30 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
         </p>
 
         <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">How we work</h2>
-        <div className="mt-5 grid gap-4 sm:grid-cols-3">
-          {['A customer orders and pays on Takealot', 'We source the product from our supplier', 'Takealot delivers it and pays us every Thursday'].map((t, i) => (
-            <div key={t} className="rounded-2xl bg-white p-5 shadow-sm"><p className="text-4xl font-extrabold text-[#DA292B]">{i + 1}</p><p className="mt-2 font-bold leading-6">{t}</p></div>
-          ))}
+        <div className="mt-6 grid gap-3 sm:grid-cols-4">
+          {[
+            [ShoppingCart, 'A customer orders and pays on Takealot'],
+            [Package, 'We source the product from our supplier'],
+            [Truck, 'Takealot delivers it to the customer'],
+            [Banknote, 'Takealot settles with us every Thursday'],
+          ].map(([Icon, t], i, all) => {
+            const I = Icon as typeof ShoppingCart;
+            return (
+              <div key={t as string} className="relative rounded-2xl border border-black/10 bg-white p-5">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#DA292B] text-white"><I size={24} strokeWidth={2} /></span>
+                <p className="mt-4 text-xs font-bold uppercase tracking-widest text-[#DA292B]">Step {i + 1}</p>
+                <p className="mt-1 font-bold leading-6">{t as string}</p>
+                {i < all.length - 1 && <ChevronRight aria-hidden className="absolute -right-3 top-8 z-10 hidden rounded-full bg-white text-[#DA292B] sm:block" size={22} />}
+              </div>
+            );
+          })}
         </div>
         <p className="mt-5 leading-7 text-[#444]" style={j}>We do not speculate. A product is sourced only once the order has been placed and paid for. Takealot handles fulfilment, delivery and the final customer conversation.</p>
+
+        <figure className="mt-8 overflow-hidden rounded-2xl border border-black/10">
+          <Image src="/invite/takealot-approval.jpg" alt="Takealot's email confirming Plentovo's application to sell on takealot.com was approved" width={1732} height={818} className="w-full" />
+          <figcaption className="bg-[#F7F7F7] px-4 py-3 text-xs text-[#666]">Takealot&rsquo;s approval email to Plentovo.</figcaption>
+        </figure>
 
         <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Your place</h2>
         <p className="mt-3 leading-7 text-[#444]" style={j}>Take a place from R3,500 up to R30,000. This is debt, not equity: your capital is repaid to you with interest. Choose how you would like to be repaid, and accept your place below.</p>
@@ -77,13 +96,13 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
         <p className="mt-3 leading-7 text-[#444]" style={j}>Plentovo is a South African online shop for everyday home, kitchen, beauty and electronics, with delivery across the country. Browse it any time at plentovo.com.</p>
         <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {shop.map(([label, src]) => (
-            <div key={label} className="overflow-hidden rounded-2xl bg-white shadow-sm">
+            <div key={label} className="overflow-hidden rounded-2xl border border-black/10 bg-white">
               <Image src={src} alt={label} width={400} height={400} className="aspect-square w-full object-cover" />
               <p className="p-3 text-sm font-bold">{label}</p>
             </div>
           ))}
         </div>
-        <div className="mt-5 rounded-2xl bg-white p-6 text-sm leading-7 text-[#444] shadow-sm">
+        <div className="mt-5 rounded-2xl border border-black/10 bg-white p-6 text-sm leading-7 text-[#444]">
           <p className="font-bold text-[#171B20]">{business.brand} · {business.legalName}</p>
           <p>Reg. {business.registrationNumber} · {business.registeredOffice}</p>
           <p>

@@ -54,7 +54,7 @@ export function InviteForm({initialName}: {initialName: string}) {
           const on = option === k;
           return (
             <button type="button" key={k} role="radio" aria-checked={on} onClick={() => setOption(k)}
-              className={`rounded-2xl border-2 p-6 text-left transition ${on ? 'border-[#DA292B] bg-white shadow-md' : 'border-transparent bg-white/70 hover:bg-white'}`}>
+              className={`rounded-2xl border-2 p-6 text-left transition ${on ? 'border-[#DA292B] bg-white shadow-md' : 'border-black/10 bg-white hover:border-black/30'}`}>
               <p className="text-5xl font-extrabold text-[#DA292B]">{o.ratePct}</p>
               <p className="mt-2 font-bold">{o.label}</p>
               <p className="mt-1 text-sm text-[#666]">{formatRand(inviteReturn(10000, k))} back on every R10,000</p>
@@ -76,7 +76,7 @@ export function InviteForm({initialName}: {initialName: string}) {
       </label>
 
       {valid && (
-        <p className="rounded-2xl bg-white p-5 text-lg" style={{textAlign: 'justify'}}>
+        <p className="rounded-2xl bg-[#F7F7F7] p-5 text-lg" style={{textAlign: 'justify'}}>
           {formatRand(amount)} placed, <strong>{formatRand(back)}</strong> returned to you, {INVITE_OPTIONS[option].label.toLowerCase()}. Interest is paid together with your capital.
         </p>
       )}
