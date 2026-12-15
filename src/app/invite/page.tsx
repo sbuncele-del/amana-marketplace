@@ -5,7 +5,7 @@ import {InviteForm} from './invite-form';
 import {business} from '@/lib/business';
 
 const shareTitle = 'You are invited to partner with Plentovo';
-const shareText = 'A private invitation: be part of our growth on Takealot. 7% in 1 month or 20% in 6 months. plentovo.com';
+const shareText = 'A private invitation to lend Plentovo R3,500 to R30,000, repaid with interest: 7% after 1 month or 20% after 6 months. plentovo.com';
 
 export const metadata: Metadata = {
   title: 'A private invitation',
@@ -48,7 +48,7 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
           <h1 className="mt-6 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-tight md:text-6xl">
             {name ? <>{name}, you are invited to be part of the growth.</> : <>You are invited to be part of the growth.</>}
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-white/75">A limited number of places, extended to a select few we trust.</p>
+          <p className="mt-6 max-w-xl text-lg text-white/75">We invite you to lend Plentovo between R3,500 and R30,000. You are repaid in full with interest: 7% after 1 month, or 20% after 6 months.</p>
           <div className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-3">
             {[['4.4 million', 'Takealot customers now see our products'], ['Every Thursday', 'Takealot pays us, week in, week out'], ['Debt, not equity', 'Your capital is repaid with interest']].map(([a, b]) => (
               <div key={a} className="bg-[#171B20]/95 p-5"><p className="text-2xl font-extrabold">{a}</p><p className="mt-1 text-sm text-white/65">{b}</p></div>
@@ -61,6 +61,16 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
         <p className="text-lg leading-8" style={j}>
           It is an honour to extend this invitation to you personally. Plentovo, our growing South African online shop, has been approved to sell on Takealot, one of the country&rsquo;s largest online marketplaces, with over 4.4 million customers. Our products now reach that audience, and we are opening a limited number of places for trusted people to stand alongside us as this growth takes shape.
         </p>
+
+        <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">What we are asking</h2>
+        <div className="mt-5 rounded-2xl border-2 border-[#DA292B] p-6">
+          <p className="text-xl font-extrabold leading-8">Lend Plentovo between R3,500 and R30,000, and be repaid with interest.</p>
+          <ul className="mt-4 space-y-3 leading-7 text-[#333]">
+            <li><strong>It is a loan, not a share.</strong> You do not become an owner of the company. Your money is repaid to you.</li>
+            <li><strong>It is used for one thing only:</strong> buying the products customers order on Takealot, before Takealot pays us.</li>
+            <li><strong>You choose your repayment:</strong> your money back after 1 month with 7% interest, or after 6 months with 20% interest.</li>
+          </ul>
+        </div>
 
         <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">How we work</h2>
         <div className="mt-6 grid gap-3 sm:grid-cols-4">
@@ -89,7 +99,7 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
         </figure>
 
         <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Your place</h2>
-        <p className="mt-3 leading-7 text-[#444]" style={j}>Take a place from R3,500 up to R30,000. This is debt, not equity: your capital is repaid to you with interest. Choose how you would like to be repaid, and accept your place below.</p>
+        <p className="mt-3 leading-7 text-[#444]" style={j}>To take your place, follow the three steps below. Accepting tells us you intend to lend the amount you choose. We will then contact you personally to confirm the details and how to pay. Nothing is paid on this page.</p>
         <InviteForm initialName={name} />
 
         <h2 className="mt-16 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">The shop behind it</h2>
