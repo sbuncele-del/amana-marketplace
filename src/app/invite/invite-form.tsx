@@ -1,6 +1,6 @@
 'use client';
 import {useMemo, useState} from 'react';
-import {INVITE_MAX, INVITE_MIN, INVITE_OPTIONS, inviteReturn, formatRand, type InviteOption} from '@/lib/partner-invite';
+import {INVITE_MAX, INVITE_MIN, INVITE_OPTIONS, BANK_RATES, bankInterest, inviteReturn, formatRand, type InviteOption} from '@/lib/partner-invite';
 
 const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '27740126873').replace(/\D/g, '');
 
@@ -96,6 +96,7 @@ export function InviteForm({initialName}: {initialName: string}) {
                 const total = inviteReturn(amount, k);
                 const interest = total - amount;
                 const months = k === '1M' ? 1 : 6;
+                const bank = bankInterest(amount, k);
                 const on = option === k;
                 return (
                   <button type="button" key={k} onClick={() => setOption(k)}
@@ -105,6 +106,9 @@ export function InviteForm({initialName}: {initialName: string}) {
                     <p className="text-sm font-semibold">interest ({o.ratePct}) over {months} {months === 1 ? 'month' : 'months'}</p>
                     {months > 1 && <p className="mt-1 text-sm text-[#555]">about {formatRand(Math.round(interest / months))} a month, passive income</p>}
                     <p className="mt-3 border-t border-black/10 pt-3 text-sm">You receive <strong>{formatRand(total)}</strong> in total</p>
+                    <p className="mt-2 rounded-lg bg-[#F7F7F7] p-2 text-xs text-[#444]">
+                      Same {formatRand(amount)} at a bank ({k === '1M' ? `32-day notice, ${BANK_RATES.notice32}% a year` : `6-month fixed deposit, ${BANK_RATES.fixed6}% a year`}): about <strong>+{formatRand(bank)}</strong>. <strong>{formatRand(interest - bank)} more</strong> with Plentovo.
+                    </p>
                   </button>
                 );
               })}

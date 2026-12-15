@@ -3,6 +3,7 @@ import Image from 'next/image';
 import {Banknote, ChevronRight, Package, ShoppingCart, Truck} from 'lucide-react';
 import {InviteForm} from './invite-form';
 import {business} from '@/lib/business';
+import {BANK_RATES, formatRand, inviteReturn} from '@/lib/partner-invite';
 
 const shareTitle = 'You are invited to partner with Plentovo';
 const shareText = 'A private invitation to lend Plentovo R3,500 to R30,000, repaid with interest: 7% after 1 month or 20% after 6 months. plentovo.com';
@@ -71,6 +72,39 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
             <li><strong>You choose your repayment:</strong> your money back after 1 month with 7% interest, or after 6 months with 20% interest.</li>
           </ul>
         </div>
+
+        <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Why lend to Plentovo instead of saving</h2>
+        <p className="mt-3 leading-7 text-[#444]" style={j}>This is what R10,000 earns over 6 months, at typical South African bank rates compared with lending to Plentovo.</p>
+        <div className="mt-5 space-y-3 rounded-2xl border border-black/10 p-5">
+          {[
+            ['Bank savings account', `${BANK_RATES.savings}% a year`, Math.round(10000 * BANK_RATES.savings / 100 / 2), false],
+            ['Bank 6-month fixed deposit', `${BANK_RATES.fixed6}% a year`, Math.round(10000 * BANK_RATES.fixed6 / 100 / 2), false],
+            ['Lend to Plentovo, 6 months', '20% for the 6 months', inviteReturn(10000, '6M') - 10000, true],
+          ].map(([label, rate, earn, us]) => (
+            <div key={label as string}>
+              <div className="flex items-baseline justify-between gap-3 text-sm"><span className={us ? 'font-extrabold' : 'font-semibold'}>{label as string}</span><span className="text-[#666]">{rate as string}</span></div>
+              <div className="mt-1 flex items-center gap-3">
+                <div className={`h-6 rounded-full ${us ? 'bg-[#DA292B]' : 'bg-black/25'}`} style={{width: `${Math.max(6, (Number(earn) / 2000) * 100)}%`}} />
+                <span className={`text-sm ${us ? 'font-extrabold text-[#DA292B]' : 'font-bold'}`}>+{formatRand(Number(earn))}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-4 overflow-hidden rounded-2xl border border-black/10 text-sm">
+          {[
+            ['Bank savings account', `about ${BANK_RATES.savings}% a year`],
+            ['Bank 32-day notice account', `about ${BANK_RATES.notice32}% a year`],
+            ['Bank 6-month fixed deposit', `about ${BANK_RATES.fixed6}% a year`],
+            ['Bank 12-month fixed deposit', `about ${BANK_RATES.fixed12Low}% to ${BANK_RATES.fixed12High}% a year`],
+            ['SARB repo rate / prime lending rate', `${BANK_RATES.repo}% / ${BANK_RATES.prime}% (what banks charge borrowers, not what savers earn)`],
+            ['Lend to Plentovo', '7% for 1 month, or 20% for 6 months'],
+          ].map(([a, b], i, all) => (
+            <div key={a} className={`flex justify-between gap-4 px-4 py-3 ${i === all.length - 1 ? 'bg-[#FFF5F5] font-bold' : i % 2 ? 'bg-[#FAFAFA]' : ''}`}><span>{a}</span><span className="text-right">{b}</span></div>
+          ))}
+        </div>
+        <p className="mt-3 text-sm leading-6 text-[#555]" style={j}>
+          Why it pays more: a bank deposit is held by a regulated bank, while this is a private loan to a company. It is not a bank deposit and it is not insured, so your money carries more risk than a savings account. Bank rates are typical published rates for {BANK_RATES.asOf} and change often; check your bank for today&rsquo;s rate.
+        </p>
 
         <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">How we work</h2>
         <div className="mt-6 grid gap-3 sm:grid-cols-4">
