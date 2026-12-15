@@ -1,10 +1,32 @@
 import type {Metadata} from 'next';
+import Image from 'next/image';
 import {InviteForm} from './invite-form';
+import {business} from '@/lib/business';
+
+const shareTitle = 'You are invited to partner with Plentovo';
+const shareText = 'A private invitation: be part of our growth on Takealot. 7% in 1 month or 20% in 6 months. plentovo.com';
 
 export const metadata: Metadata = {
   title: 'A private invitation',
+  description: shareText,
   robots: {index: false, follow: false},
+  openGraph: {
+    type: 'website',
+    siteName: 'Plentovo',
+    url: 'https://plentovo.com/invite',
+    title: shareTitle,
+    description: shareText,
+    images: [{url: '/brand/plentovo-invite-og.jpg', width: 1200, height: 630, alt: shareTitle}],
+  },
+  twitter: {card: 'summary_large_image', title: shareTitle, description: shareText, images: ['/brand/plentovo-invite-og.jpg']},
 };
+
+const shop = [
+  ['Kitchen', '/brand/categories/cookware-v1.webp'],
+  ['Home', '/brand/categories/home-decor-v1.webp'],
+  ['Beauty', '/brand/categories/skincare-v1.webp'],
+  ['Electronics', '/brand/categories/audio-v1.webp'],
+] as const;
 
 const firstName = (raw?: string | string[]) => {
   const v = (Array.isArray(raw) ? raw[0] : raw) ?? '';
@@ -16,8 +38,11 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
   const j = {textAlign: 'justify', hyphens: 'auto'} as const;
   return (
     <main className="min-h-screen bg-[#F6F3EE] text-[#171B20]">
-      <section className="bg-[#171B20] px-6 pb-16 pt-12 text-white">
-        <div className="mx-auto max-w-3xl">
+      <section className="relative overflow-hidden bg-[#171B20] px-6 pb-16 pt-12 text-white">
+        <Image src="/brand/plentovo-hero-v2.webp" alt="" fill priority sizes="100vw" className="object-cover object-right opacity-40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#171B20] via-[#171B20]/85 to-transparent" />
+        <div className="relative mx-auto max-w-3xl">
+          <Image src="/brand/plentovo-icon.png" alt="Plentovo" width={56} height={56} className="mb-8 rounded-xl" />
           <p className="text-xs font-bold uppercase tracking-[.3em] text-[#DA292B]">Plentovo · By personal invitation</p>
           <h1 className="mt-6 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-tight md:text-6xl">
             {name ? <>{name}, you are invited to be part of the growth.</> : <>You are invited to be part of the growth.</>}
@@ -25,7 +50,7 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
           <p className="mt-6 max-w-xl text-lg text-white/75">A limited number of places, extended to a select few we trust.</p>
           <div className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-3">
             {[['4.4 million', 'Takealot customers now see our products'], ['Every Thursday', 'Takealot pays us, week in, week out'], ['Debt, not equity', 'Your capital is repaid with interest']].map(([a, b]) => (
-              <div key={a} className="bg-[#171B20] p-5"><p className="text-2xl font-extrabold">{a}</p><p className="mt-1 text-sm text-white/65">{b}</p></div>
+              <div key={a} className="bg-[#171B20]/95 p-5"><p className="text-2xl font-extrabold">{a}</p><p className="mt-1 text-sm text-white/65">{b}</p></div>
             ))}
           </div>
         </div>
@@ -47,6 +72,24 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
         <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Your place</h2>
         <p className="mt-3 leading-7 text-[#444]" style={j}>Take a place from R3,500 up to R30,000. This is debt, not equity: your capital is repaid to you with interest. Choose how you would like to be repaid, and accept your place below.</p>
         <InviteForm initialName={name} />
+
+        <h2 className="mt-16 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">The shop behind it</h2>
+        <p className="mt-3 leading-7 text-[#444]" style={j}>Plentovo is a South African online shop for everyday home, kitchen, beauty and electronics, with delivery across the country. Browse it any time at plentovo.com.</p>
+        <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {shop.map(([label, src]) => (
+            <div key={label} className="overflow-hidden rounded-2xl bg-white shadow-sm">
+              <Image src={src} alt={label} width={400} height={400} className="aspect-square w-full object-cover" />
+              <p className="p-3 text-sm font-bold">{label}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-5 rounded-2xl bg-white p-6 text-sm leading-7 text-[#444] shadow-sm">
+          <p className="font-bold text-[#171B20]">{business.brand} · {business.legalName}</p>
+          <p>Reg. {business.registrationNumber} · {business.registeredOffice}</p>
+          <p>
+            <a className="font-semibold text-[#DA292B]" href="https://plentovo.com">plentovo.com</a> · {business.email} · WhatsApp {business.phone}
+          </p>
+        </div>
 
         <p className="mt-16 border-t border-black/10 pt-6 text-sm text-[#666]">Plentovo · Masaphokati Global Shelf (Pty) Ltd · Reg. 2026/850096/07<br />Sibusiso Mavuso</p>
       </div>
