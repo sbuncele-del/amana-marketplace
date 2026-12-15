@@ -6,7 +6,7 @@ import {business} from '@/lib/business';
 import {BANK_RATES, formatRand, inviteReturn} from '@/lib/partner-invite';
 
 const shareTitle = 'You are invited to partner with Plentovo';
-const shareText = 'A private invitation to lend Plentovo R3,500 to R30,000, repaid with interest: 7% after 1 month or 20% after 6 months. plentovo.com';
+const shareText = 'A private invitation, for a select few, to partner with us and be part of our growth and opportunity.';
 
 export const metadata: Metadata = {
   title: 'A private invitation',
@@ -18,9 +18,9 @@ export const metadata: Metadata = {
     url: 'https://plentovo.com/invite',
     title: shareTitle,
     description: shareText,
-    images: [{url: '/brand/plentovo-invite-og.jpg', width: 1200, height: 630, alt: shareTitle}],
+    images: [{url: '/brand/plentovo-invite-og-v2.jpg', width: 1200, height: 630, alt: shareTitle}],
   },
-  twitter: {card: 'summary_large_image', title: shareTitle, description: shareText, images: ['/brand/plentovo-invite-og.jpg']},
+  twitter: {card: 'summary_large_image', title: shareTitle, description: shareText, images: ['/brand/plentovo-invite-og-v2.jpg']},
 };
 
 const shop = [
