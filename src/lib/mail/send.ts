@@ -23,6 +23,7 @@ export type Mail = {
   /** Marketing mail carries RFC 8058 one-click unsubscribe headers. */
   unsubscribeUrl?: string;
   idempotencyKey?: string;
+  attachments?: {filename: string; content: Buffer}[];
 };
 
 function payload(mail: Mail) {
@@ -36,6 +37,7 @@ function payload(mail: Mail) {
     subject: mail.subject,
     html: mail.html,
     text: toText(mail.html),
+    attachments: mail.attachments,
     tags: mail.tags && Object.entries(mail.tags).map(([name, value]) => ({name, value: value.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 256)})),
     headers: mail.unsubscribeUrl
       ? {'List-Unsubscribe': `<${mail.unsubscribeUrl}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click'}
