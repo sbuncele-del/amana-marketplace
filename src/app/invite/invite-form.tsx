@@ -33,10 +33,10 @@ export function InviteForm({initialName}: {initialName: string}) {
   }
 
   if (state === 'done') {
-    const text = `Hi Sibusiso, this is ${name}. I would like to lend Plentovo ${formatRand(amount)}, with my money back ${INVITE_OPTIONS[option].label.toLowerCase().replace('back ', '')} (${formatRand(back)} in total). Please confirm the next steps.`;
+    const text = `Hi Sibusiso, this is ${name}. I would like to invest ${formatRand(amount)} in Plentovo, with my money back ${INVITE_OPTIONS[option].label.toLowerCase().replace('back ', '')} (${formatRand(back)} in total). Please confirm the next steps.`;
     return (
       <div role="status" className="mt-8 rounded-3xl bg-[#171B20] p-8 text-white">
-        <p className="text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Your intention to lend is noted</p>
+        <p className="text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Your intention to invest is noted</p>
         <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-extrabold">Thank you, {name.split(' ')[0]}.</h3>
         <p className="mt-4 leading-7 text-white/80" style={{textAlign: 'justify'}}>
           {formatRand(amount)} · {INVITE_OPTIONS[option].label.toLowerCase()} · {formatRand(back)} back. We will contact you personally to confirm the details and how to pay. Nothing has been paid yet.
@@ -64,7 +64,7 @@ export function InviteForm({initialName}: {initialName: string}) {
         })}
       </div>
 
-      <p className="text-sm font-bold">Step 2. Your details and how much you would like to lend</p>
+      <p className="text-sm font-bold">Step 2. Your details and how much you would like to invest</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm font-semibold">Your name
           <input required value={name} onChange={e => setName(e.target.value)} autoComplete="name" className="mt-1 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base font-normal" />
@@ -74,10 +74,10 @@ export function InviteForm({initialName}: {initialName: string}) {
         </label>
       </div>
       <div className="rounded-2xl border border-black/10 p-5">
-        <label className="block text-sm font-semibold">Amount you would like to lend (R3,500 to R30,000)
+        <label className="block text-sm font-semibold">Amount you would like to invest (R3,500 to R30,000)
           <input required value={amountText} onChange={e => setAmountText(e.target.value)} inputMode="numeric" className="mt-1 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-2xl font-extrabold" />
         </label>
-        <input type="range" aria-label="Amount to lend" min={INVITE_MIN} max={INVITE_MAX} step={500} value={valid ? amount : INVITE_MIN}
+        <input type="range" aria-label="Amount to invest" min={INVITE_MIN} max={INVITE_MAX} step={500} value={valid ? amount : INVITE_MIN}
           onChange={e => setAmountText(e.target.value)} className="mt-4 w-full accent-[#DA292B]" />
         <div className="mt-1 flex justify-between text-xs text-[#666]"><span>{formatRand(INVITE_MIN)}</span><span>{formatRand(INVITE_MAX)}</span></div>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -89,7 +89,7 @@ export function InviteForm({initialName}: {initialName: string}) {
 
         {valid ? (
           <div className="mt-5" aria-live="polite">
-            <p className="text-sm font-bold">If you lend {formatRand(amount)}, you make:</p>
+            <p className="text-sm font-bold">If you invest {formatRand(amount)}, you make:</p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {(Object.keys(INVITE_OPTIONS) as InviteOption[]).map(k => {
                 const o = INVITE_OPTIONS[k];
@@ -122,7 +122,7 @@ export function InviteForm({initialName}: {initialName: string}) {
 
       {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
       <button disabled={state === 'sending'} className="w-full rounded-2xl bg-[#DA292B] px-8 py-4 text-lg font-extrabold text-white disabled:opacity-60 sm:w-auto">
-        {state === 'sending' ? 'Securing your place…' : valid ? `Step 3. Accept: I would like to lend ${formatRand(amount)}` : 'Step 3. Accept my place'}
+        {state === 'sending' ? 'Securing your place…' : valid ? `Step 3. Accept: I would like to invest ${formatRand(amount)}` : 'Step 3. Accept my place'}
       </button>
     </form>
   );

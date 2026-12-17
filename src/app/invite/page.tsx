@@ -49,7 +49,7 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
           <h1 className="mt-6 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-tight md:text-6xl">
             {name ? <>{name}, you are invited to be part of the growth.</> : <>You are invited to be part of the growth.</>}
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-white/75">We invite you to partner with us by lending us between R3,500 and R30,000. You are repaid in full with interest: 7% after 1 month, or 20% after 6 months.</p>
+          <p className="mt-6 max-w-xl text-lg text-white/75">We invite you to partner with us by investing between R3,500 and R30,000. You are repaid in full with interest: 7% after 1 month, or 20% after 6 months.</p>
           <div className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-3">
             {[['4.4 million', 'Takealot customers now see our products'], ['Every Thursday', 'Takealot pays us, week in, week out'], ['Debt, not equity', 'Your capital is repaid with interest']].map(([a, b]) => (
               <div key={a} className="bg-[#171B20]/95 p-5"><p className="text-2xl font-extrabold">{a}</p><p className="mt-1 text-sm text-white/65">{b}</p></div>
@@ -65,7 +65,7 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
 
         <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">What we are asking</h2>
         <div className="mt-5 rounded-2xl border-2 border-[#DA292B] p-6">
-          <p className="text-xl font-extrabold leading-8">Lend Plentovo between R3,500 and R30,000, and be repaid with interest.</p>
+          <p className="text-xl font-extrabold leading-8">Invest between R3,500 and R30,000 in Plentovo, and be repaid with interest.</p>
           <ul className="mt-4 space-y-3 leading-7 text-[#333]">
             <li><strong>It is a loan, not a share.</strong> You do not become an owner of the company. Your money is repaid to you.</li>
             <li><strong>It is used for one thing only:</strong> buying the products customers order on Takealot, before Takealot pays us.</li>
@@ -73,13 +73,13 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
           </ul>
         </div>
 
-        <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Why lend to Plentovo instead of saving</h2>
-        <p className="mt-3 leading-7 text-[#444]" style={j}>This is what R10,000 earns over 6 months, at typical South African bank rates compared with lending to Plentovo.</p>
+        <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Why invest in Plentovo instead of saving</h2>
+        <p className="mt-3 leading-7 text-[#444]" style={j}>This is what R10,000 earns over 6 months, at typical South African bank rates compared with investing in Plentovo.</p>
         <div className="mt-5 space-y-3 rounded-2xl border border-black/10 p-5">
           {[
             ['Bank savings account', `${BANK_RATES.savings}% a year`, Math.round(10000 * BANK_RATES.savings / 100 / 2), false],
             ['Bank 6-month fixed deposit', `${BANK_RATES.fixed6}% a year`, Math.round(10000 * BANK_RATES.fixed6 / 100 / 2), false],
-            ['Lend to Plentovo, 6 months', '20% for the 6 months', inviteReturn(10000, '6M') - 10000, true],
+            ['Invest in Plentovo, 6 months', '20% for the 6 months', inviteReturn(10000, '6M') - 10000, true],
           ].map(([label, rate, earn, us]) => (
             <div key={label as string}>
               <div className="flex items-baseline justify-between gap-3 text-sm"><span className={us ? 'font-extrabold' : 'font-semibold'}>{label as string}</span><span className="text-[#666]">{rate as string}</span></div>
@@ -97,7 +97,7 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
             ['Bank 6-month fixed deposit', `about ${BANK_RATES.fixed6}% a year`],
             ['Bank 12-month fixed deposit', `about ${BANK_RATES.fixed12Low}% to ${BANK_RATES.fixed12High}% a year`],
             ['SARB repo rate / prime lending rate', `${BANK_RATES.repo}% / ${BANK_RATES.prime}% (what banks charge borrowers, not what savers earn)`],
-            ['Lend to Plentovo', '7% for 1 month, or 20% for 6 months'],
+            ['Invest in Plentovo', '7% for 1 month, or 20% for 6 months'],
           ].map(([a, b], i, all) => (
             <div key={a} className={`flex justify-between gap-4 px-4 py-3 ${i === all.length - 1 ? 'bg-[#FFF5F5] font-bold' : i % 2 ? 'bg-[#FAFAFA]' : ''}`}><span>{a}</span><span className="text-right">{b}</span></div>
           ))}
@@ -137,7 +137,7 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
         </figure>
 
         <h2 className="mt-14 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Your place</h2>
-        <p className="mt-3 leading-7 text-[#444]" style={j}>To take your place, follow the three steps below. Accepting tells us you intend to lend the amount you choose. We will then contact you personally to confirm the details and how to pay. Nothing is paid on this page.</p>
+        <p className="mt-3 leading-7 text-[#444]" style={j}>To take your place, follow the three steps below. Accepting tells us you intend to invest the amount you choose. We will then contact you personally to confirm the details and how to pay. Nothing is paid on this page.</p>
         <InviteForm initialName={name} />
 
         <h2 className="mt-16 text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">The shop behind it</h2>
