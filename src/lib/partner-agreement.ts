@@ -12,10 +12,10 @@ const CW = W - M * 2;
 
 export type AgreementInput = {id: string; name: string; email: string; amount: number; option: InviteOption; date?: Date};
 
-async function logoBytes() {
+async function logoBytes(file = 'plentovo-email.png') {
   try {
     const base = process.env.NEXT_PUBLIC_APP_URL || 'https://plentovo.com';
-    const res = await fetch(`${base}/brand/plentovo-email.png`);
+    const res = await fetch(`${base}/brand/${file}`);
     return res.ok ? new Uint8Array(await res.arrayBuffer()) : null;
   } catch {
     return null;
@@ -45,6 +45,8 @@ export async function buildAgreementPdf(b: AgreementInput) {
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
   const logoData = await logoBytes();
   const logo = logoData ? await doc.embedPng(logoData) : null;
+  const lightData = await logoBytes('plentovo-light-email.png');
+  const logoLight = lightData ? await doc.embedPng(lightData) : null;
   const opt = INVITE_OPTIONS[b.option];
   const total = inviteReturn(b.amount, b.option);
   const interest = total - b.amount;
@@ -59,17 +61,35 @@ export async function buildAgreementPdf(b: AgreementInput) {
   const newPage = () => {
     page = doc.addPage([W, H]);
     pages.push(page);
-    if (logo) {
-      const lh = 30;
-      page.drawImage(logo, {x: M, y: H - M - lh + 8, width: lh * (logo.width / logo.height), height: lh});
-    }
-    page.drawRectangle({x: M, y: H - M - 28, width: CW, height: 1.2, color: RED});
+    const first = pages.length === 1;
     page.drawRectangle({x: 0, y: 0, width: W, height: 14, color: RED});
-    page.drawText('Masaphokati Global Shelf (Pty) Ltd, trading as Plentovo  |  Reg. 2026/850096/07  |  plentovo.com', {x: M, y: 28, size: 7.5, font: reg, color: GREY});
-    y = H - M - 56;
+    page.drawRectangle({x: M, y: 40, width: CW, height: 0.6, color: rgb(0.85, 0.85, 0.85)});
+    page.drawText(`Plentovo Partner Loan Agreement  |  ${ref}`, {x: M, y: 26, size: 7.5, font: reg, color: GREY});
+    if (first) {
+      page.drawRectangle({x: 0, y: H - 132, width: W, height: 132, color: INK});
+      page.drawRectangle({x: 0, y: H - 136, width: W, height: 4, color: RED});
+      if (logoLight) {
+        const lh = 30;
+        page.drawImage(logoLight, {x: M, y: H - 58, width: lh * (logoLight.width / logoLight.height), height: lh});
+      }
+      page.drawText('PARTNER LOAN AGREEMENT', {x: M, y: H - 98, size: 22, font: bold, color: rgb(1, 1, 1)});
+      page.drawText('Between Plentovo and its Partner', {x: M, y: H - 118, size: 11, font: reg, color: rgb(0.95, 0.42, 0.43)});
+      page.drawText(`Reference ${ref}`, {x: W - M - bold.widthOfTextAtSize(`Reference ${ref}`, 8.5), y: H - 52, size: 8.5, font: bold, color: rgb(1, 1, 1)});
+      page.drawText(dateText, {x: W - M - reg.widthOfTextAtSize(dateText, 8.5), y: H - 65, size: 8.5, font: reg, color: rgb(0.8, 0.8, 0.8)});
+      const pc = 'Private and confidential';
+      page.drawText(pc, {x: W - M - reg.widthOfTextAtSize(pc, 8.5), y: H - 78, size: 8.5, font: reg, color: rgb(0.8, 0.8, 0.8)});
+      y = H - 136 - 26;
+    } else {
+      if (logo) {
+        const lh = 22;
+        page.drawImage(logo, {x: M, y: H - M - lh + 6, width: lh * (logo.width / logo.height), height: lh});
+      }
+      page.drawRectangle({x: M, y: H - M - 18, width: CW, height: 1.2, color: RED});
+      y = H - M - 44;
+    }
   };
   const need = (h: number) => {
-    if (y - h < 56) newPage();
+    if (y - h < 62) newPage();
   };
   const para = (text: string, o: {font?: PDFFont; size?: number; color?: ReturnType<typeof rgb>; indent?: number; justify?: boolean; gap?: number} = {}) => {
     const font = o.font ?? reg;
@@ -154,20 +174,36 @@ export async function buildAgreementPdf(b: AgreementInput) {
     y -= 3.5;
   };
   const section = (n: number, title: string, clauses: ([string, string] | string)[]) => {
-    need(60);
-    y -= 6;
-    page.drawText(`${n}.  ${title}`, {x: M, y, size: 12.5, font: bold, color: RED});
-    y -= 20;
+    need(70);
+    y -= 10;
+    page.drawRectangle({x: M, y: y - 5, width: 20, height: 20, color: RED});
+    page.drawText(String(n), {x: M + (n > 9 ? 4.5 : 7), y: y + 1, size: 11, font: bold, color: rgb(1, 1, 1)});
+    page.drawText(title.toUpperCase(), {x: M + 30, y: y + 1, size: 11, font: bold, color: INK});
+    page.drawRectangle({x: M + 30 + bold.widthOfTextAtSize(title.toUpperCase(), 11) + 10, y: y + 5, width: CW - 30 - bold.widthOfTextAtSize(title.toUpperCase(), 11) - 10, height: 0.6, color: rgb(0.85, 0.85, 0.85)});
+    y -= 24;
     clauses.forEach((c, i) => (typeof c === 'string' ? clause(`${n}.${i + 1}`, c) : clause(`${n}.${i + 1}`, c[1], c[0])));
   };
 
   newPage();
-  page.drawText('Partner Loan Agreement', {x: M, y, size: 25, font: bold, color: INK});
-  y -= 21;
-  page.drawText('Between Plentovo and its Partner', {x: M, y, size: 12, font: reg, color: RED});
-  y -= 17;
-  page.drawText(`Reference ${ref}   |   ${dateText}   |   Private and confidential`, {x: M, y, size: 8.5, font: reg, color: GREY});
-  y -= 10;
+  // Key terms
+  const card = (x: number, w: number, label: string, value: string, hot = false) => {
+    page.drawRectangle({x, y: y - 46, width: w, height: 56, color: hot ? rgb(1, 0.96, 0.96) : LIGHT});
+    page.drawRectangle({x, y: y - 46, width: 3, height: 56, color: hot ? RED : rgb(0.8, 0.8, 0.8)});
+    page.drawText(label, {x: x + 12, y: y - 4, size: 7.5, font: bold, color: GREY});
+    page.drawText(value, {x: x + 12, y: y - 28, size: 17, font: bold, color: hot ? RED : INK});
+  };
+  page.drawText('KEY TERMS', {x: M, y, size: 9, font: bold, color: RED});
+  y -= 16;
+  const cw3 = (CW - 20) / 3;
+  card(M, cw3, 'LOAN AMOUNT', formatRand(b.amount));
+  card(M + cw3 + 10, cw3, `INTEREST (${opt.ratePct}, FIXED)`, formatRand(interest), true);
+  card(M + (cw3 + 10) * 2, cw3, 'TOTAL REPAYABLE', formatRand(total));
+  y -= 62;
+  row('Partner', `${b.name}  |  ${b.email}`, 130);
+  row('Repayment option', `${opt.label} (${period})`, 130);
+  row('Start date', 'The day Plentovo confirms in writing that it has received the loan amount in full', 130);
+  row('Due date', `${period.charAt(0).toUpperCase()}${period.slice(1)} after the start date`, 130);
+  y -= 6;
 
   section(1, 'Parties', [
     ['Plentovo.', 'Masaphokati Global Shelf (Pty) Ltd, registration number 2026/850096/07, trading as Plentovo, of 26 Lemonwood Street, Eco-Park Estate, Centurion, Gauteng, 0157, represented by Sibusiso Mavuso (“Plentovo”).'],
@@ -202,6 +238,7 @@ export async function buildAgreementPdf(b: AgreementInput) {
     'If Plentovo cannot repay on the Due Date, the Loan Amount and the interest remain owed in full, no extra interest or charges are added, and Plentovo will agree a new repayment date with the Partner in writing and keep to it.',
     'Plentovo confirms that it is a registered company with the authority to enter into this agreement, and that what it has told the Partner about its business and about this loan is true.',
   ]);
+  need(230);
   section(7, 'Service levels', [
     'Plentovo will meet the following times:',
   ]);
@@ -222,20 +259,23 @@ export async function buildAgreementPdf(b: AgreementInput) {
     `The Partner accepted a place on Plentovo’s personal invitation page on ${dateText}, choosing the Loan Amount and repayment option set out above, and by doing so agrees to this agreement.`,
     'Plentovo confirms this agreement by sending it to the Partner and by its written confirmation of receipt of the Loan Amount.',
   ]);
-  y -= 8;
-  need(110);
-  page.drawText('For Plentovo (Masaphokati Global Shelf (Pty) Ltd)', {x: M, y, size: 10, font: bold, color: INK});
-  page.drawText(`The Partner: ${b.name}`, {x: M + CW / 2 + 10, y, size: 10, font: bold, color: INK});
-  y -= 30;
-  page.drawText('Signature: ____________________', {x: M, y, size: 10, font: reg, color: INK});
-  page.drawText('Signature: ____________________', {x: M + CW / 2 + 10, y, size: 10, font: reg, color: INK});
-  y -= 22;
-  page.drawText('Name: Sibusiso Mavuso', {x: M, y, size: 10, font: reg, color: INK});
-  page.drawText(`Name: ${b.name}`, {x: M + CW / 2 + 10, y, size: 10, font: reg, color: INK});
-  y -= 22;
-  page.drawText('Date: ______________', {x: M, y, size: 10, font: reg, color: INK});
-  page.drawText('Date: ______________', {x: M + CW / 2 + 10, y, size: 10, font: reg, color: INK});
+  y -= 10;
+  need(150);
+  const bw = (CW - 16) / 2;
+  const sigBox = (x: number, title: string, name: string, note: string) => {
+    page.drawRectangle({x, y: y - 120, width: bw, height: 132, borderColor: rgb(0.8, 0.8, 0.8), borderWidth: 0.8});
+    page.drawRectangle({x, y: y + 2, width: bw, height: 10, color: RED});
+    page.drawText(title.toUpperCase(), {x: x + 10, y: y - 14, size: 8, font: bold, color: RED});
+    page.drawText(name, {x: x + 10, y: y - 30, size: 10, font: bold, color: INK});
+    page.drawRectangle({x: x + 10, y: y - 72, width: bw - 20, height: 0.7, color: INK});
+    page.drawText('Signature', {x: x + 10, y: y - 83, size: 7.5, font: reg, color: GREY});
+    page.drawRectangle({x: x + 10, y: y - 106, width: (bw - 30) / 2, height: 0.7, color: INK});
+    page.drawText('Date', {x: x + 10, y: y - 116, size: 7.5, font: reg, color: GREY});
+    page.drawText(note, {x: x + 10, y: y - 20 - 24 + 0, size: 7.5, font: reg, color: GREY});
+  };
+  sigBox(M, 'Signed for Plentovo', 'Sibusiso Mavuso', 'Masaphokati Global Shelf (Pty) Ltd');
+  sigBox(M + bw + 16, 'Accepted by the Partner', b.name, `Accepted online ${dateText}`);
 
-  pages.forEach((p, i) => p.drawText(`Page ${i + 1} of ${pages.length}`, {x: W - M - 50, y: 28, size: 7.5, font: reg, color: GREY}));
+  pages.forEach((p, i) => p.drawText(`Page ${i + 1} of ${pages.length}`, {x: W - M - 48, y: 26, size: 7.5, font: reg, color: GREY}));
   return Buffer.from(await doc.save());
 }
