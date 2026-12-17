@@ -53,13 +53,15 @@ export async function quoteLine(line: OrderLine, opts: {fetcher?: Fetcher; suppl
   const fallbackNames = new Set(pool.filter((s) => s.fallbackOnly && s.name !== ours?.name).map((s) => s.name));
   const good = offers.filter((o) => !fallbackNames.has(o.supplier) && o.level !== 'SIMILAR' && o.inStock !== false);
   if (new Set(good.map((o) => o.supplier)).size >= 2) offers = offers.filter((o) => !fallbackNames.has(o.supplier));
+  // Only show shops that actually have this product (Exact or Close) at a price below what we sell it for on Takealot.
+  offers = offers.filter((o) => o.level !== 'SIMILAR' && o.price < line.sellPrice);
   offers.sort((a, b) => LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level] || b.marginPct - a.marginPct);
   const recommended = offers.filter((o) => o.level === 'EXACT' && o.inStock !== false).sort((a, b) => b.marginPct - a.marginPct)[0];
   let warning: string | undefined;
   if (!recommended) {
     warning = offers.some((o) => o.level === 'CLOSE' && o.inStock !== false)
       ? 'No exact match found. The closest listings need your eyes before you buy.'
-      : 'No exact or close match found at any supplier searched.';
+      : 'No supplier has this product below the Takealot price.';
   }
   return {line, ourSupplierName: ours?.name, offers, recommended, failures, warning};
 }

@@ -66,6 +66,14 @@ test('recommends the highest-margin EXACT offer, ranks it first, and leaves Perf
   assert.match(mail.subject, /TEST-1/);
   assert.equal(SUPPLIERS.filter((s) => s.fallbackOnly).length, 1);
 });
+test('hides Similar products and anything priced at or above the Takealot price', async () => {
+  const fetcher = (url: string) => url.includes('milex.co.za')
+    ? json({resources: {results: {products: [{title: 'Milex 6L Digital Air Fryer 1400W', price: '950', url: '/dear', available: true}, {title: '10L Digital Air Fryer 1800W', price: '400', url: '/other', available: true}]}}})
+    : json({resources: {results: {products: []}}, length: 0});
+  const q = await quoteLine({name: 'Milex 6L Digital Air Fryer 1400W', quantity: 1, sellPrice: 900}, {fetcher: fetcher as never});
+  assert.equal(q.offers.length, 0);
+  assert.equal(q.recommended, undefined);
+});
 test('does not recommend anything when only non-exact products exist', async () => {
   const fetcher = (url: string) => url.includes('milex.co.za')
     ? json({resources: {results: {products: [{title: '10L Digital Air Fryer 1800W', price: '400', url: '/p', available: true}]}}})
