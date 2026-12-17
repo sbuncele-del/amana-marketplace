@@ -13,6 +13,7 @@ const body = z.object({
   lines: z.array(z.object({
     name: z.string().trim().min(3).max(200),
     sku: z.string().trim().max(60).optional(),
+    ourSupplier: z.string().trim().max(60).optional(),
     quantity: z.number().int().min(1).max(500),
     sellPrice: z.number().min(1).max(500000),
     category: z.enum(['small_kitchen', 'large', 'other']).optional(),

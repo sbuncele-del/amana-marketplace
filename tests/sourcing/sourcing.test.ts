@@ -51,7 +51,10 @@ test('recommends the highest-margin EXACT offer, ranks it first, and leaves Perf
   };
   const q = await quoteLine({name: 'Milex 6L Digital Air Fryer 1400W', quantity: 2, sellPrice: 900}, {fetcher: fetcher as never, now: new Date('2026-12-17T10:00:00Z')});
   assert.equal(q.recommended?.supplier, 'ALVA');
-  assert.ok(!q.offers.some((o) => o.supplier === 'Perfect Dealz'));
+  assert.ok(q.offers.some((o) => o.supplier === 'Perfect Dealz' && o.ours), 'our own supplier is always shown and tagged');
+  const q2 = await quoteLine({name: 'Milex 6L Digital Air Fryer 1400W', quantity: 2, sellPrice: 900, ourSupplier: 'milex'}, {fetcher: fetcher as never});
+  assert.ok(!q2.offers.some((o) => o.supplier === 'Perfect Dealz'), 'Perfect Dealz is left out when it is not ours');
+  assert.ok(q2.offers.find((o) => o.supplier === 'Milex')?.ours);
   assert.ok(q.offers[0].marginPct >= q.offers[1].marginPct);
   assert.ok(q.failures.some((f) => f.supplier.startsWith('Gadgetgyz')));
   const mail = sourcingEmail({orderRef: 'TEST-1', quotes: [q]});
