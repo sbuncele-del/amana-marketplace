@@ -30,3 +30,10 @@ export const BANK_RATES = {
 export function bankInterest(amount: number, option: InviteOption) {
   return Math.round(option === '1M' ? (amount * BANK_RATES.notice32) / 100 / 12 : (amount * BANK_RATES.fixed6) / 100 / 2);
 }
+
+const TITLES = new Set(['dr', 'mr', 'mrs', 'ms', 'miss', 'prof', 'meh', 'mme', 'rev', 'pastor', 'bishop', 'chief', 'adv']);
+/** "Dr Chunda" stays "Dr Chunda"; "Thabo Mokoena" becomes "Thabo". */
+export function greetingName(name: string) {
+  const parts = name.trim().split(/\s+/);
+  return parts.length > 1 && TITLES.has(parts[0].toLowerCase().replace('.', '')) ? `${parts[0]} ${parts[1]}` : parts[0];
+}

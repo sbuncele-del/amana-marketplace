@@ -1,6 +1,6 @@
 'use client';
 import {useMemo, useState} from 'react';
-import {INVITE_MAX, INVITE_MIN, INVITE_OPTIONS, BANK_RATES, bankInterest, inviteReturn, formatRand, type InviteOption} from '@/lib/partner-invite';
+import {INVITE_MAX, INVITE_MIN, INVITE_OPTIONS, BANK_RATES, bankInterest, greetingName, inviteReturn, formatRand, type InviteOption} from '@/lib/partner-invite';
 
 const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '27740126873').replace(/\D/g, '');
 
@@ -37,7 +37,7 @@ export function InviteForm({initialName}: {initialName: string}) {
     return (
       <div role="status" className="mt-8 rounded-3xl bg-[#171B20] p-8 text-white">
         <p className="text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Your intention to invest is noted</p>
-        <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-extrabold">Thank you, {name.split(' ')[0]}.</h3>
+        <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-extrabold">Thank you, {greetingName(name)}.</h3>
         <p className="mt-4 leading-7 text-white/80" style={{textAlign: 'justify'}}>
           {formatRand(amount)} · {INVITE_OPTIONS[option].label.toLowerCase()} · {formatRand(back)} back. Send us a quick WhatsApp to confirm. We will then email you the agreement and share how to pay. Nothing has been paid yet.
         </p>
