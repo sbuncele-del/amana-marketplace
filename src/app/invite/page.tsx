@@ -49,7 +49,7 @@ export default async function InvitePage({searchParams}: {searchParams: Promise<
           <h1 className="mt-6 font-[family-name:var(--font-playfair)] text-4xl font-extrabold leading-tight md:text-6xl">
             {name ? <>{name}, you are invited to be part of the growth.</> : <>You are invited to be part of the growth.</>}
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-white/75">We invite you to partner with us by investing between R3,500 and R30,000 with us. You are repaid in full with interest: 7% after 1 month, or 20% after 6 months.</p>
+          <p className="mt-6 max-w-xl text-lg text-white/75">We invite you to partner with us by investing between R3,500 and R30,000. You are repaid in full with interest: 7% after 1 month, or 20% after 6 months.</p>
           <div className="mt-10 grid gap-px overflow-hidden rounded-2xl bg-white/15 sm:grid-cols-3">
             {[['4.4 million', 'Takealot customers now see our products'], ['Every Thursday', 'Takealot pays us, week in, week out'], ['Debt, not equity', 'Your capital is repaid with interest']].map(([a, b]) => (
               <div key={a} className="bg-[#171B20]/95 p-5"><p className="text-2xl font-extrabold">{a}</p><p className="mt-1 text-sm text-white/65">{b}</p></div>
