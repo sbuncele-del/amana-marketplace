@@ -33,6 +33,7 @@ export async function POST(request: NextRequest) {
         amount integer NOT NULL, option text NOT NULL, repay_total integer NOT NULL,
         status text NOT NULL DEFAULT 'COMMITTED', created_at timestamptz NOT NULL DEFAULT now())`);
       await client.query('ALTER TABLE partner_commitments ADD COLUMN IF NOT EXISTS email text');
+      await client.query("ALTER TABLE partner_commitments ALTER COLUMN phone SET DEFAULT ''");
       const res = await client.query(
         'INSERT INTO partner_commitments(id,request_key,name,email,amount,option,repay_total) VALUES($1,$2,$3,$4,$5,$6,$7) ON CONFLICT(request_key) DO NOTHING',
         [randomUUID(), b.requestKey, b.name, b.email, b.amount, b.option, back],
