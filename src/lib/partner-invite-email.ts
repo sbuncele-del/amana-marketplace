@@ -2,13 +2,7 @@ import {INVITE_OPTIONS, formatRand, type InviteOption} from '@/lib/partner-invit
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]!));
 
-/** South African friendly WhatsApp number: 0821234567 -> 27821234567. */
-export function waNumber(phone: string) {
-  const digits = phone.replace(/\D/g, '');
-  return phone.trim().startsWith('+') ? digits : digits.startsWith('0') ? `27${digits.slice(1)}` : digits;
-}
-
-export function partnerCommitmentEmail(b: {name: string; phone: string; amount: number; option: InviteOption; back: number}) {
+export function partnerCommitmentEmail(b: {name: string; email: string; amount: number; option: InviteOption; back: number}) {
   const opt = INVITE_OPTIONS[b.option];
   const interest = b.back - b.amount;
   const months = b.option === '1M' ? 1 : 6;
@@ -16,7 +10,7 @@ export function partnerCommitmentEmail(b: {name: string; phone: string; amount: 
   due.setMonth(due.getMonth() + months);
   const dueText = due.toLocaleDateString('en-ZA', {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Johannesburg'});
   const when = new Date().toLocaleString('en-ZA', {dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Johannesburg'});
-  const wa = `https://wa.me/${waNumber(b.phone)}?text=${encodeURIComponent(`Hi ${b.name}, thank you for accepting your place with Plentovo. I would like to confirm the details with you.`)}`;
+  const mailto = `mailto:${b.email}?subject=${encodeURIComponent('Your Plentovo partner agreement')}&body=${encodeURIComponent(`Hi ${b.name},\n\nThank you for accepting your place with Plentovo. Please find your partner agreement attached.\n\nKind regards,\nSibusiso Mavuso`)}`;
   const red = '#DA292B';
   const row = (label: string, value: string, strong = false) =>
     `<tr><td style="padding:12px 0;border-bottom:1px solid #EEEEEE;color:#6B6B6B;font-size:14px">${label}</td><td style="padding:12px 0;border-bottom:1px solid #EEEEEE;text-align:right;font-size:15px;color:#111111;${strong ? 'font-weight:700' : ''}">${value}</td></tr>`;
@@ -28,7 +22,6 @@ export function partnerCommitmentEmail(b: {name: string; phone: string; amount: 
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
   <td><img src="https://plentovo.com/brand/plentovo-light-email.png" width="170" alt="Plentovo" style="display:block;border:0"></td>
   <td align="right" style="color:#F26B6C;font-size:11px;font-weight:700;letter-spacing:2px">PARTNER INVITATION</td></tr></table>
-</td></tr></table>
 </td></tr>
 <tr><td style="background:${red};padding:30px 32px">
   <p style="margin:0;color:#FFD9D9;font-size:12px;font-weight:700;letter-spacing:2px">A PLACE HAS BEEN ACCEPTED</p>
@@ -44,18 +37,17 @@ export function partnerCommitmentEmail(b: {name: string; phone: string; amount: 
 </td></tr>
 <tr><td style="padding:12px 32px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
   ${row('Partner', esc(b.name), true)}
-  ${row('Phone / WhatsApp', esc(b.phone))}
+  ${row('Email', `<a href="mailto:${esc(b.email)}" style="color:#DA292B;text-decoration:none">${esc(b.email)}</a>`)}
   ${row('Repayment option', `${esc(opt.label)} &middot; ${esc(opt.ratePct)}`)}
   ${row('Repayment due around', dueText)}
   ${row('Accepted', when)}
 </table></td></tr>
 <tr><td style="padding:28px 32px 8px">
   <table role="presentation" cellpadding="0" cellspacing="0"><tr>
-  <td style="background:${red};border-radius:10px"><a href="${wa}" style="display:inline-block;padding:14px 24px;color:#FFFFFF;font-size:15px;font-weight:700;text-decoration:none">Confirm on WhatsApp</a></td>
-  <td style="padding-left:12px"><a href="tel:+${waNumber(b.phone)}" style="display:inline-block;padding:13px 22px;color:#111111;font-size:15px;font-weight:700;text-decoration:none;border:1px solid #CCCCCC;border-radius:10px">Call</a></td>
+  <td style="background:${red};border-radius:10px"><a href="${mailto}" style="display:inline-block;padding:14px 24px;color:#FFFFFF;font-size:15px;font-weight:700;text-decoration:none">Email the agreement</a></td>
   </tr></table>
 </td></tr>
-<tr><td style="padding:16px 32px 30px"><p style="margin:0;color:#6B6B6B;font-size:13px;line-height:20px">Their acceptance is an intention only. Nothing has been paid yet. Contact them personally to confirm the details and how to pay.</p></td></tr>
+<tr><td style="padding:16px 32px 30px"><p style="margin:0;color:#6B6B6B;font-size:13px;line-height:20px">Their acceptance is an intention only. Nothing has been paid yet. They will also message you on WhatsApp to confirm. Email them the agreement and share how to pay.</p></td></tr>
 <tr><td style="background:#FAFAFA;border-top:1px solid #EEEEEE;padding:18px 32px"><p style="margin:0;color:#8A8A8A;font-size:12px;line-height:18px">Plentovo &middot; Masaphokati Global Shelf (Pty) Ltd &middot; Reg. 2026/850096/07<br>Saved in the partner commitments list.</p></td></tr>
 </table></td></tr></table></body></html>`;
   return {subject: `Partner commitment: ${b.name} · ${formatRand(b.amount)} · ${opt.label}`, html};
