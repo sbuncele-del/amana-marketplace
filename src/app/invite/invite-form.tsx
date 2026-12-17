@@ -7,7 +7,7 @@ const WHATSAPP = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '27740126873').repl
 export function InviteForm({initialName}: {initialName: string}) {
   const [option, setOption] = useState<InviteOption>('6M');
   const [name, setName] = useState(initialName);
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [amountText, setAmountText] = useState('10000');
   const [state, setState] = useState<'idle' | 'sending' | 'done'>('idle');
   const [error, setError] = useState('');
@@ -22,7 +22,7 @@ export function InviteForm({initialName}: {initialName: string}) {
     if (!valid) return setError(`Please choose an amount between ${formatRand(INVITE_MIN)} and ${formatRand(INVITE_MAX)}.`);
     setState('sending');
     try {
-      const res = await fetch('/api/invite', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, phone, amount, option, requestKey})});
+      const res = await fetch('/api/invite', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, email, amount, option, requestKey})});
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Something went wrong.');
       setState('done');
@@ -33,13 +33,13 @@ export function InviteForm({initialName}: {initialName: string}) {
   }
 
   if (state === 'done') {
-    const text = `Hi Sibusiso, this is ${name}. I would like to invest ${formatRand(amount)} in Plentovo, with my money back ${INVITE_OPTIONS[option].label.toLowerCase().replace('back ', '')} (${formatRand(back)} in total). Please confirm the next steps.`;
+    const text = `Hi Sibusiso, this is ${name}. I would like to invest ${formatRand(amount)} in Plentovo, with my money back ${INVITE_OPTIONS[option].label.toLowerCase().replace('back ', '')} (${formatRand(back)} in total). My email for the agreement and next steps is ${email}.`;
     return (
       <div role="status" className="mt-8 rounded-3xl bg-[#171B20] p-8 text-white">
         <p className="text-xs font-bold uppercase tracking-[.25em] text-[#DA292B]">Your intention to invest is noted</p>
         <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl font-extrabold">Thank you, {name.split(' ')[0]}.</h3>
         <p className="mt-4 leading-7 text-white/80" style={{textAlign: 'justify'}}>
-          {formatRand(amount)} · {INVITE_OPTIONS[option].label.toLowerCase()} · {formatRand(back)} back. We will contact you personally to confirm the details and how to pay. Nothing has been paid yet.
+          {formatRand(amount)} · {INVITE_OPTIONS[option].label.toLowerCase()} · {formatRand(back)} back. Send us a quick WhatsApp to confirm. We will then email you the agreement and share how to pay. Nothing has been paid yet.
         </p>
         <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer" className="mt-6 inline-block rounded-xl bg-[#DA292B] px-6 py-3 font-bold text-white">Confirm on WhatsApp →</a>
       </div>
@@ -69,8 +69,8 @@ export function InviteForm({initialName}: {initialName: string}) {
         <label className="block text-sm font-semibold">Your name
           <input required value={name} onChange={e => setName(e.target.value)} autoComplete="name" className="mt-1 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base font-normal" />
         </label>
-        <label className="block text-sm font-semibold">WhatsApp / phone number
-          <input required value={phone} onChange={e => setPhone(e.target.value)} autoComplete="tel" inputMode="tel" className="mt-1 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base font-normal" />
+        <label className="block text-sm font-semibold">Your email address
+          <input required type="email" value={email} onChange={e => setEmail(e.target.value)} autoComplete="email" inputMode="email" className="mt-1 w-full rounded-xl border border-black/15 bg-white px-4 py-3 text-base font-normal" />
         </label>
       </div>
       <div className="rounded-2xl border border-black/10 p-5">
