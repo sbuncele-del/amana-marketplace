@@ -3,7 +3,7 @@ import type {Supplier} from './config';
 export type Listing = {title: string; price: number; url: string; inStock: boolean | null; sku?: string};
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;
 
-const UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36'};
+const UA = {'User-Agent': 'Mozilla/5.0'};
 const TIMEOUT_MS = 12_000;
 
 async function get(fetcher: Fetcher, url: string, timeout = TIMEOUT_MS) {
