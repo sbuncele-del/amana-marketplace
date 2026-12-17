@@ -53,8 +53,22 @@ export async function gadgetgyzFeed(fetcher: Fetcher): Promise<Listing[]> {
   if (feedCache && Date.now() - feedCache.at < FEED_TTL_MS) return feedCache.items;
   const url = process.env.GADGETGYZ_FEED_URL;
   if (!url) throw new Error('GADGETGYZ_FEED_URL is not set');
-  const res = await fetcher(url, {headers: UA, signal: AbortSignal.timeout(55_000), cache: 'no-store'});
-  if (!res.ok) throw new Error(`Gadgetgyz feed answered ${res.status}`);
+  // Their server is intermittently unavailable (500/503), so retry a few times and fall back to the last good copy.
+  let res: Response | undefined;
+  let status = 0;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    try {
+      res = await fetcher(url, {headers: UA, signal: AbortSignal.timeout(40_000), cache: 'no-store'});
+      status = res.status;
+      if (res.ok) break;
+    } catch { status = 0; }
+    res = undefined;
+    await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+  }
+  if (!res) {
+    if (feedCache) return feedCache.items;
+    throw new Error(`Gadgetgyz feed unavailable (last answer ${status})`);
+  }
   const rows = parseCsv(await res.text());
   const h = Object.fromEntries(rows[0].map((n, i) => [n.trim(), i]));
   const items = rows.slice(1).filter((r) => r.length > h.permalink).map((r) => ({
