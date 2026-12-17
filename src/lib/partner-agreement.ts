@@ -114,76 +114,127 @@ export async function buildAgreementPdf(b: AgreementInput) {
     });
     y -= 4;
   };
-  const row = (label: string, value: string) => {
-    const lines = wrap(value, reg, 10, CW - 170);
-    const h = Math.max(24, lines.length * 14 + 10);
+  const row = (label: string, value: string, lw = 150) => {
+    const lines = wrap(value, reg, 10, CW - lw - 20);
+    const labelLines = wrap(label, bold, 10, lw - 16);
+    const h = Math.max(24, Math.max(lines.length, labelLines.length) * 14 + 10);
     need(h);
-    page.drawRectangle({x: M, y: y - h + 14, width: 150, height: h, color: LIGHT});
-    page.drawText(label, {x: M + 8, y: y - 2, size: 10, font: bold, color: INK});
-    lines.forEach((l, i) => page.drawText(l, {x: M + 162, y: y - 2 - i * 14, size: 10, font: reg, color: INK}));
+    page.drawRectangle({x: M, y: y - h + 14, width: lw, height: h, color: LIGHT});
+    labelLines.forEach((l, i) => page.drawText(l, {x: M + 8, y: y - 2 - i * 14, size: 10, font: bold, color: INK}));
+    lines.forEach((l, i) => page.drawText(l, {x: M + lw + 12, y: y - 2 - i * 14, size: 10, font: reg, color: INK}));
     page.drawRectangle({x: M, y: y - h + 13, width: CW, height: 0.6, color: rgb(0.87, 0.87, 0.87)});
     y -= h;
   };
+  const clause = (num: string, text: string, lead?: string) => {
+    const size = 10.2;
+    const ind = 30;
+    const full = lead ? `${lead} ${text}` : text;
+    const lines = wrap(full, reg, size, CW - ind);
+    need(lines.length * (size + 4.3) + 4);
+    page.drawText(num, {x: M, y, size, font: bold, color: RED});
+    lines.forEach((l, i) => {
+      if (i === 0 && lead && l.startsWith(lead)) {
+        page.drawText(lead, {x: M + ind, y, size, font: bold, color: INK});
+        page.drawText(l.slice(lead.length), {x: M + ind + bold.widthOfTextAtSize(lead, size), y, size, font: reg, color: INK});
+      } else {
+        const last = i === lines.length - 1;
+        const words = l.split(' ');
+        if (!last && words.length > 1) {
+          const wordsW = words.reduce((acc, w) => acc + reg.widthOfTextAtSize(w, size), 0);
+          const gap = (CW - ind - wordsW) / (words.length - 1);
+          let x = M + ind;
+          for (const w of words) {
+            page.drawText(w, {x, y, size, font: reg, color: INK});
+            x += reg.widthOfTextAtSize(w, size) + gap;
+          }
+        } else page.drawText(l, {x: M + ind, y, size, font: reg, color: INK});
+      }
+      y -= size + 4.3;
+    });
+    y -= 3.5;
+  };
+  const section = (n: number, title: string, clauses: ([string, string] | string)[]) => {
+    need(60);
+    y -= 6;
+    page.drawText(`${n}.  ${title}`, {x: M, y, size: 12.5, font: bold, color: RED});
+    y -= 20;
+    clauses.forEach((c, i) => (typeof c === 'string' ? clause(`${n}.${i + 1}`, c) : clause(`${n}.${i + 1}`, c[1], c[0])));
+  };
 
   newPage();
-  page.drawText('Partner Agreement', {x: M, y, size: 26, font: bold, color: INK});
-  y -= 22;
-  page.drawText('Our commitment and promise to you', {x: M, y, size: 12, font: reg, color: RED});
-  y -= 18;
+  page.drawText('Partner Loan Agreement', {x: M, y, size: 25, font: bold, color: INK});
+  y -= 21;
+  page.drawText('Between Plentovo and its Partner', {x: M, y, size: 12, font: reg, color: RED});
+  y -= 17;
   page.drawText(`Reference ${ref}   |   ${dateText}   |   Private and confidential`, {x: M, y, size: 8.5, font: reg, color: GREY});
-  y -= 14;
-
-  heading('Our message');
-  para('It is an honour to extend this invitation to you personally. Plentovo, our growing South African online shop, has been approved to sell on Takealot, one of the country’s largest online marketplaces, with over 4.4 million customers. We are opening a limited number of places for trusted people to stand alongside us as this growth takes shape.');
-  para('This agreement sets out, in plain terms, what you are placing with us, what we commit to do with it, and what you receive in return. It is debt, not equity: your capital is repaid to you in full, with interest.');
-
-  heading('The agreement at a glance');
-  row('Partner', b.name);
-  row('Email', b.email);
-  row('Amount placed', formatRand(b.amount));
-  row('Repayment option', `${opt.label}, ${opt.ratePct} interest`);
-  row('Interest', formatRand(interest));
-  row('Total repayable to you', formatRand(total));
-  row('Repayment due', `${period.charAt(0).toUpperCase()}${period.slice(1)} after the date we confirm in writing that your payment has been received`);
-  row('Nature of the agreement', 'Debt, repaid with interest. No ownership of Plentovo is created.');
-  y -= 8;
-
-  heading('Our commitment and promise');
-  para('Plentovo commits to the following:', {gap: 3});
-  item('•', 'Purpose.', 'Your capital is used only to source products for orders that customers have already placed and paid for. We do not speculate with it.');
-  item('•', 'Repayment in full.', 'We repay your capital together with the agreed interest, in one payment, on the due date.');
-  item('•', 'Source of repayment.', 'Repayment is made from the daily operations of the business, supported by the weekly settlements we receive from the marketplace.');
-  item('•', 'Fixed return.', 'The interest is fixed by the option you chose. It does not change and nothing is deducted from it.');
-  item('•', 'Written confirmation.', 'We confirm in writing when your payment is received, and again when you have been repaid in full.');
-  item('•', 'Open communication.', 'You can ask us about your placement at any time and we will respond promptly.');
-
-  heading('Conditions');
-  item('1.', 'Debt, not equity.', 'You do not become an owner of Plentovo or Masaphokati Global Shelf (Pty) Ltd, and you do not share in its profits or decisions. Your return is the fixed interest only.');
-  item('2.', 'Amount.', 'The amount placed is between R3,500 and R30,000, as set out above.');
-  item('3.', 'Choice of option.', 'You chose to be repaid within 1 month with 7% interest, or in 6 months with 20% interest, as set out above. The choice is fixed once your payment is confirmed.');
-  item('4.', 'Start date.', 'The period begins on the date we confirm in writing that your payment has been received. Accepting a place on the invitation page is an intention only and is not a payment.');
-  item('5.', 'Payment details.', 'Payment details are supplied by Plentovo directly, in the confirmation conversation. Please pay only to details we give you personally.');
-  item('6.', 'Single payment.', 'Capital and interest are repaid together, in one payment, to the account from which your placement came, unless you ask us in writing to pay elsewhere.');
-  item('7.', 'Confidentiality.', 'This agreement and the way Plentovo operates are shared with you in confidence and are not to be passed on without our consent.');
-  item('8.', 'Further partnership.', 'If you would like to explore a different or larger partnership, please speak to us. It will be agreed separately.');
-
-  heading('How it is confirmed');
-  item('1.', 'You accept your place', 'on your personal invitation page, choosing your amount and repayment option.');
-  item('2.', 'We contact you personally', 'on WhatsApp to confirm the details and share the payment details.');
-  item('3.', 'You make your payment', 'and we confirm in writing that it has been received. The period starts on that date.');
-  item('4.', 'We repay you', 'in full, with the agreed interest, on the due date, and confirm in writing once settled.');
-
-  heading('Confirmation');
-  para('By confirming below, each party confirms that it has read and agrees to this agreement.');
   y -= 10;
-  need(120);
+
+  section(1, 'Parties', [
+    ['Plentovo.', 'Masaphokati Global Shelf (Pty) Ltd, registration number 2026/850096/07, trading as Plentovo, of 26 Lemonwood Street, Eco-Park Estate, Centurion, Gauteng, 0157, represented by Sibusiso Mavuso (“Plentovo”).'],
+    ['The Partner.', `${b.name}, email address ${b.email} (“the Partner”).`],
+  ]);
+  section(2, 'Background', [
+    'Plentovo is a South African online shop that has been approved to sell on the Takealot marketplace. Plentovo sources a product only once a customer has placed and paid for an order.',
+    'The Partner has accepted a personal invitation to place funds with Plentovo as a loan, so that Plentovo can source products for orders that customers have already placed and paid for.',
+    'The parties record the terms of that loan in this agreement. It is a loan and not an investment in shares: the Partner does not become an owner of Plentovo.',
+  ]);
+  section(3, 'The loan', [
+    ['Loan amount.', `The Partner lends ${formatRand(b.amount)} (“the Loan Amount”) to Plentovo, and Plentovo borrows it.`],
+    ['Interest.', `Interest is fixed at ${opt.ratePct} of the Loan Amount, being ${formatRand(interest)}, for the whole term (${period}). No other interest, fee or charge applies.`],
+    ['Amount repayable.', `Plentovo repays ${formatRand(total)} (“the Repayment Amount”), being the Loan Amount plus the interest, in one payment.`],
+    ['Term and due date.', `The term starts on the day Plentovo receives the Loan Amount in full and confirms this in writing (“the Start Date”), and ends ${period} later (“the Due Date”).`],
+    ['Unsecured.', 'The loan is unsecured. It is repaid from the daily operations of Plentovo, supported by the weekly settlements it receives from the marketplace.'],
+  ]);
+  section(4, 'The Partner’s commitment', [
+    'The Partner will pay the Loan Amount in one payment, by electronic transfer, to the bank account that Plentovo confirms to the Partner personally by WhatsApp or telephone. The Partner will not pay to any other details, even if they appear to come from Plentovo.',
+    'The Partner confirms that the Loan Amount is the Partner’s own money, lawfully obtained, and that the Partner is free to lend it.',
+    'The Partner will give Plentovo the information reasonably needed to identify the Partner and keep proper records, and will keep this agreement and Plentovo’s way of working confidential.',
+  ]);
+  section(5, 'Plentovo’s commitment', [
+    ['Use of funds.', 'Plentovo will use the Loan Amount only to source products for orders that customers have already placed and paid for. It will not use it to speculate, for personal spending, or for any other purpose.'],
+    ['Repayment.', `Plentovo will pay the Repayment Amount in full, in one payment, by electronic transfer to the account the Loan Amount came from, on or before the Due Date. Nothing will be deducted from it.`],
+    ['Early repayment.', 'Plentovo may repay earlier only if the Partner agrees in writing. The interest stays as agreed.'],
+  ]);
+  section(6, 'Transparency and integrity', [
+    'Plentovo will keep a clear written record of the Loan Amount, the Start Date, the Due Date and the repayment, and will give the Partner a copy on request.',
+    'Plentovo will tell the Partner the truth about how the Loan Amount has been used. On the Partner’s request, Plentovo will give a written account of how it was applied (the orders and purchases it supported) within seven days.',
+    'If anything arises that could delay repayment, Plentovo will tell the Partner in writing as soon as it becomes aware, and in any event at least seven days before the Due Date, and will say why and when it will repay.',
+    'If Plentovo cannot repay on the Due Date, the Loan Amount and the interest remain owed in full, no extra interest or charges are added, and Plentovo will agree a new repayment date with the Partner in writing and keep to it.',
+    'Plentovo confirms that it is a registered company with the authority to enter into this agreement, and that what it has told the Partner about its business and about this loan is true.',
+  ]);
+  section(7, 'Service levels', [
+    'Plentovo will meet the following times:',
+  ]);
+  row('Written confirmation of payment received', 'Within 2 business days of receiving the Loan Amount', 250);
+  row('Reply to the Partner’s questions', 'Within 2 business days', 250);
+  row('Written account of how the funds were used', 'Within 7 days of the Partner’s request', 250);
+  row('Warning of any possible delay to repayment', 'At least 7 days before the Due Date', 250);
+  row('Repayment', 'In full, on or before the Due Date', 250);
+  row('Written confirmation of repayment', 'Within 2 business days of repaying', 250);
+  y -= 8;
+  section(8, 'General', [
+    'This agreement is the whole agreement between the parties about the loan. A change is valid only if it is in writing and both parties agree to it.',
+    'The parties will first try to resolve any disagreement by talking to each other in good faith. This agreement is governed by the law of South Africa.',
+    'Notices may be given by email or WhatsApp to the details in this agreement. The parties agree that this agreement may be accepted and signed electronically.',
+  ]);
+
+  section(9, 'Acceptance', [
+    `The Partner accepted a place on Plentovo’s personal invitation page on ${dateText}, choosing the Loan Amount and repayment option set out above, and by doing so agrees to this agreement.`,
+    'Plentovo confirms this agreement by sending it to the Partner and by its written confirmation of receipt of the Loan Amount.',
+  ]);
+  y -= 8;
+  need(110);
   page.drawText('For Plentovo (Masaphokati Global Shelf (Pty) Ltd)', {x: M, y, size: 10, font: bold, color: INK});
-  y -= 34;
-  page.drawText('Name: Sibusiso Mavuso        Signature: ______________________        Date: ____________', {x: M, y, size: 10, font: reg, color: INK});
-  y -= 36;
-  page.drawText(`Partner: ${b.name}`, {x: M, y, size: 10, font: bold, color: INK});
-  y -= 34;
-  page.drawText('Signature: ______________________        Date: ____________', {x: M, y, size: 10, font: reg, color: INK});
+  page.drawText(`The Partner: ${b.name}`, {x: M + CW / 2 + 10, y, size: 10, font: bold, color: INK});
+  y -= 30;
+  page.drawText('Signature: ____________________', {x: M, y, size: 10, font: reg, color: INK});
+  page.drawText('Signature: ____________________', {x: M + CW / 2 + 10, y, size: 10, font: reg, color: INK});
+  y -= 22;
+  page.drawText('Name: Sibusiso Mavuso', {x: M, y, size: 10, font: reg, color: INK});
+  page.drawText(`Name: ${b.name}`, {x: M + CW / 2 + 10, y, size: 10, font: reg, color: INK});
+  y -= 22;
+  page.drawText('Date: ______________', {x: M, y, size: 10, font: reg, color: INK});
+  page.drawText('Date: ______________', {x: M + CW / 2 + 10, y, size: 10, font: reg, color: INK});
 
   pages.forEach((p, i) => p.drawText(`Page ${i + 1} of ${pages.length}`, {x: W - M - 50, y: 28, size: 7.5, font: reg, color: GREY}));
   return Buffer.from(await doc.save());
