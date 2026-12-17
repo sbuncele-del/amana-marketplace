@@ -36,8 +36,8 @@ export function sourcingEmail(args: {orderRef: string; quotes: LineQuote[]; gene
       ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;border:1px solid #E6E6E6">
 <tr><th style="${th}">#</th><th style="${th}">Shop</th><th style="${th}">Their listing</th><th style="${th}">Is it the same product?</th><th style="${th}">Stock</th><th style="${th}text-align:right">Price each</th><th style="${th}text-align:right">Total</th><th style="${th}">Ready by</th><th style="${th}text-align:right">Profit</th><th style="${th}text-align:right">Margin</th></tr>
 ${q.offers.map((o, i) => row(o, i, o === rec)).join('')}</table>`
-      : '<p style="font-size:13px;color:#707070">Nothing found at the suppliers searched.</p>';
-    const fails = q.failures.length ? `<p style="font-size:11px;color:#a40e26;margin:6px 0 0">Could not check: ${q.failures.map((f) => `${esc(f.supplier)} (${esc(f.error)})`).join('; ')}</p>` : '';
+      : '<p style="font-size:13px;color:#707070">No shop found with this product below the Takealot price.</p>';
+    const fails = q.failures.length ? `<p style="font-size:11px;color:#a40e26;margin:6px 0 0">Shops that could not be searched right now: ${q.failures.map((f) => `${esc(f.supplier)} (${esc(f.error)})`).join('; ')}</p>` : '';
     return `<h3 style="margin:22px 0 4px;font-size:16px">${esc(q.line.name)}</h3>
 <p style="margin:0;font-size:13px;color:#555">Ordered: <b>${q.line.quantity}</b> at <b>${rand(q.line.sellPrice)}</b> each on Takealot${q.line.sku ? ` &middot; SKU ${esc(q.line.sku)}` : ''}${q.ourSupplierName ? ` &middot; Our supplier: <b>${esc(q.ourSupplierName)}</b>` : ''}</p>${banner}${table}${fails}`;
   }).join('');
