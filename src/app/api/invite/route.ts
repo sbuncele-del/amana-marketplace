@@ -5,7 +5,8 @@ import {sameRequestOrigin} from '@/lib/experience/request-origin';
 import {limitPublicRequest} from '@/lib/experience/public-rate-limit';
 import {transaction} from '@/lib/experience/store';
 import {mailConfigured, sendMail} from '@/lib/mail/send';
-import {INVITE_MAX, INVITE_MIN, INVITE_OPTIONS, inviteReturn, formatRand} from '@/lib/partner-invite';
+import {partnerCommitmentEmail} from '@/lib/partner-invite-email';
+import {INVITE_MAX, INVITE_MIN, inviteReturn, formatRand} from '@/lib/partner-invite';
 
 const schema = z.object({
   name: z.string().trim().min(2).max(100),
@@ -15,7 +16,6 @@ const schema = z.object({
   requestKey: z.string().uuid(),
 });
 
-const esc = (s: string) => s.replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]!));
 
 export async function POST(request: NextRequest) {
   try {
@@ -40,20 +40,9 @@ export async function POST(request: NextRequest) {
     });
     const to = process.env.PARTNER_INVITE_NOTIFY_EMAIL || process.env.SUPPORT_NOTIFY_EMAIL;
     if (created && to && mailConfigured()) {
-      const opt = INVITE_OPTIONS[b.option];
-      await sendMail({
-        to,
-        subject: `Partner commitment: ${b.name} · ${formatRand(b.amount)} · ${opt.label}`,
-        html: `<div style="font-family:Arial,sans-serif;max-width:560px"><h2 style="color:#DA292B">New partner commitment</h2>
-          <p><strong>${esc(b.name)}</strong> has accepted their place.</p>
-          <table style="border-collapse:collapse;width:100%">
-          <tr><td style="padding:6px 0;color:#666">Amount</td><td style="text-align:right"><strong>${formatRand(b.amount)}</strong></td></tr>
-          <tr><td style="padding:6px 0;color:#666">Repayment</td><td style="text-align:right">${opt.label} · ${opt.ratePct}</td></tr>
-          <tr><td style="padding:6px 0;color:#666">Total back</td><td style="text-align:right"><strong>${formatRand(back)}</strong></td></tr>
-          <tr><td style="padding:6px 0;color:#666">Phone</td><td style="text-align:right">${esc(b.phone)}</td></tr></table>
-          <p style="color:#888;font-size:12px">Saved in partner_commitments. Contact them to confirm the details.</p></div>`,
-        tags: {type: 'partner-commitment'},
-      }).catch(() => console.error('[invite] email alert failed'));
+      const mail = partnerCommitmentEmail({name: b.name, phone: b.phone, amount: b.amount, option: b.option, back});
+      await sendMail({to, subject: mail.subject, html: mail.html, tags: {type: 'partner-commitment'}})
+        .catch(() => console.error('[invite] email alert failed'));
     }
     return NextResponse.json({ok: true, back}, {status: 201, headers: {'Cache-Control': 'no-store'}});
   } catch (e) {
