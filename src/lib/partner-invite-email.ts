@@ -26,9 +26,9 @@ export function partnerCommitmentEmail(b: {name: string; phone: string; amount: 
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;background:#FFFFFF;border-radius:16px;overflow:hidden;font-family:Arial,Helvetica,sans-serif">
 <tr><td style="background:#16191E;padding:26px 32px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-  <td style="width:44px"><img src="https://plentovo.com/brand/plentovo-icon.png" width="40" height="40" alt="Plentovo" style="display:block;border-radius:9px"></td>
-  <td style="padding-left:12px;color:#FFFFFF;font-size:20px;font-weight:700">plentovo</td>
+  <td><img src="https://plentovo.com/brand/plentovo-light-email.png" width="170" alt="Plentovo" style="display:block;border:0"></td>
   <td align="right" style="color:#F26B6C;font-size:11px;font-weight:700;letter-spacing:2px">PARTNER INVITATION</td></tr></table>
+</td></tr></table>
 </td></tr>
 <tr><td style="background:${red};padding:30px 32px">
   <p style="margin:0;color:#FFD9D9;font-size:12px;font-weight:700;letter-spacing:2px">A PLACE HAS BEEN ACCEPTED</p>
