@@ -113,7 +113,10 @@ export default function RootLayout({
 gtag('consent','default',{ad_storage:'denied',analytics_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
 gtag('js',new Date());gtag('config','GT-M3S2KHR3');
 function plentovoConsent(){try{var v=localStorage.getItem('plentovo_cookie_consent_v1')||localStorage.getItem('amana-cookie-consent');if(v==='accepted')gtag('consent','update',{ad_storage:'granted',analytics_storage:'granted',ad_user_data:'granted',ad_personalization:'granted'});}catch(e){}}
-plentovoConsent();window.addEventListener('plentovo:consent-changed',plentovoConsent);`}} />
+plentovoConsent();window.addEventListener('plentovo:consent-changed',plentovoConsent);
+window.dataLayer.push({'gtm.start':new Date().getTime(),event:'gtm.js'});`}} />
+        {/* Google Tag Manager. Loaded after the consent defaults above, so its tags stay consent-gated. */}
+        <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-ND4SX9P7"></script>
       </head>
       <body className={`${inter.variable} ${playfair.variable} antialiased font-sans`}>
         <Providers>
